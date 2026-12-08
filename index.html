@@ -697,7 +697,71 @@
     @supports (padding: env(safe-area-inset-top)) {
       body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
     }
+
+    /* v12 Big Calendar, Draggable Blocks, Protocol Dividers & Floating Timer Dock */
+    .cal-toolbar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .cal-week-grid { display:grid; grid-template-columns:repeat(7, minmax(128px, 1fr)); gap:8px; overflow-x:auto; padding-bottom:4px; }
+    .cal-day-col { background:var(--bg); border:1px solid var(--border); border-radius:10px; min-height:210px; display:flex; flex-direction:column; transition:border-color .15s, background .15s; }
+    .cal-day-col.is-today { border-color:var(--primary); }
+    .cal-day-col.is-selected { box-shadow:0 0 0 2px var(--primary-tint); border-color:var(--primary); }
+    .cal-day-col.drag-over, .cal-month-cell.drag-over { background:var(--primary-tint); border-color:var(--primary); border-style:dashed; }
+    .cal-day-head { padding:8px 10px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:12.5px; font-weight:600; background:var(--surface); border-radius:9px 9px 0 0; }
+    .cal-day-head .cal-today-dot { background:var(--primary); color:#fff; font-size:10px; padding:1px 6px; border-radius:99px; font-weight:700; }
+    .cal-day-body { padding:7px; display:flex; flex-direction:column; gap:6px; flex:1; }
+    .cal-block { background:var(--surface); border:1px solid var(--border); border-left:3.5px solid var(--primary); border-radius:7px; padding:6px 8px; cursor:grab; font-size:12px; line-height:1.35; transition:transform .12s, box-shadow .12s; user-select:none; }
+    .cal-block:hover { box-shadow:0 2px 8px rgba(15,23,42,.08); transform:translateY(-1px); }
+    .cal-block:active { cursor:grabbing; }
+    .cal-block.done { opacity:.55; text-decoration:line-through; }
+    .cal-block[data-cat="分子"] { border-left-color:#2563eb; }
+    .cal-block[data-cat="细胞"] { border-left-color:#059669; }
+    .cal-block[data-cat="小鼠"] { border-left-color:#d97706; }
+    .cal-block[data-cat="免疫"] { border-left-color:#7c3aed; }
+    .cal-block[data-cat="文献"] { border-left-color:#0891b2; }
+    .cal-block[data-cat="组会"] { border-left-color:#db2777; }
+    .cal-block-time { font-size:11px; color:var(--text-soft); font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:4px; }
+    .cal-block-title { margin-top:2px; font-weight:500; word-break:break-word; }
+    .cal-month-grid { display:grid; grid-template-columns:repeat(7, minmax(90px, 1fr)); gap:6px; overflow-x:auto; }
+    .cal-month-dow { text-align:center; font-size:11.5px; font-weight:700; color:var(--text-soft); padding:4px 0; }
+    .cal-month-cell { background:var(--bg); border:1px solid var(--border); border-radius:8px; min-height:86px; padding:6px; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
+    .cal-month-cell.other-month { opacity:.45; }
+    .cal-month-cell.is-today { border-color:var(--primary); }
+    .cal-month-cell.is-selected { box-shadow:0 0 0 2px var(--primary-tint); border-color:var(--primary); }
+    .cal-month-pill { font-size:11px; padding:2px 5px; border-radius:4px; background:var(--surface); border-left:3px solid var(--primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:grab; }
+    .cal-month-pill.done { opacity:.55; text-decoration:line-through; }
+
+    .edit-modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:9990; display:none; align-items:center; justify-content:center; padding:16px; }
+    .edit-modal-backdrop.open { display:flex; }
+    .edit-modal-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; width:100%; max-width:440px; padding:18px 20px; box-shadow:0 18px 48px rgba(15,23,42,.22); }
+
+    .proto-day-divider { display:flex; align-items:center; gap:8px; margin:12px 0 6px; padding:6px 10px; border-radius:8px; background:var(--primary-tint); color:var(--primary); font-size:12.5px; font-weight:700; border-left:3.5px solid var(--primary); }
+    .proto-step-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:7px 8px; border-radius:8px; border-bottom:1px dashed var(--border); }
+    .proto-step-row:last-child { border-bottom:none; }
+    .proto-step-row.checked .proto-step-text { text-decoration:line-through; color:var(--text-soft); }
+    .proto-step-main { display:flex; align-items:flex-start; gap:8px; flex:1; cursor:pointer; }
+    .proto-step-timers { display:flex; gap:5px; flex-wrap:wrap; flex-shrink:0; align-items:center; }
+    .proto-timer-btn { border:1px solid var(--primary); background:var(--primary-tint); color:var(--primary); border-radius:99px; padding:2px 8px; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all .15s; }
+    .proto-timer-btn:hover { background:var(--primary); color:#fff; }
+    .proto-day-badge { display:inline-block; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; border-radius:4px; padding:0 5px; font-size:11px; font-weight:700; margin:0 2px; }
+
+    .floating-timer-dock { position:fixed; right:18px; bottom:18px; z-index:9950; display:flex; flex-direction:column; gap:8px; max-width:320px; width:calc(100vw - 36px); pointer-events:none; }
+    .floating-timer-pill { pointer-events:auto; background:var(--surface); border:1.5px solid var(--primary); border-radius:12px; padding:10px 12px; box-shadow:0 10px 28px rgba(15,23,42,.18); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .floating-timer-pill.finished { border-color:#dc2626; background:#fef2f2; animation:pulseRing 1.2s infinite; }
+    @keyframes pulseRing { 0%,100% { box-shadow:0 0 0 0 rgba(220,38,38,.35); } 50% { box-shadow:0 0 0 8px rgba(220,38,38,0); } }
+
+    /* v13 Unified Calendar Inline Add & Protocol Rich-Text Editor */
+    .cal-quick-add-btn { border:none; background:var(--primary-tint); color:var(--primary); width:20px; height:20px; border-radius:6px; font-size:14px; font-weight:700; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; padding:0; }
+    .cal-quick-add-btn:hover { background:var(--primary); color:#fff; }
+    .cal-block-chk { width:13px; height:13px; accent-color:var(--primary); cursor:pointer; margin:0; flex-shrink:0; }
+    .proto-fmt-bar { display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding:6px 8px; background:var(--bg); border:1px solid var(--border); border-radius:8px; margin-bottom:8px; }
+    .proto-fmt-btn { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:6px; padding:3px 8px; font-size:12px; font-weight:600; cursor:pointer; line-height:1.2; }
+    .proto-fmt-btn:hover { border-color:var(--primary); color:var(--primary); }
+    .proto-color-dot { width:18px; height:18px; border-radius:99px; border:1.5px solid rgba(15,23,42,.18); cursor:pointer; padding:0; display:inline-block; }
+    .proto-color-dot:hover { transform:scale(1.15); }
+    .pe-step-rich { flex:1; min-height:40px; padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:13px; line-height:1.5; outline:none; white-space:pre-wrap; word-break:break-word; }
+    .pe-step-rich:focus { border-color:var(--primary); box-shadow:0 0 0 2px var(--primary-tint); }
+    .pe-step-rich:empty:before { content:attr(data-placeholder); color:var(--text-soft); pointer-events:none; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
 <body>
   <!-- Looping Alarm Banner -->
@@ -742,6 +806,10 @@
           <button class="btn-xs" id="importBackupBtn" type="button">导入备份</button>
           <input type="file" id="importFileInput" accept=".json" style="display:none" />
         </div>
+        <button class="btn-xs" id="accountSyncBtn" type="button" style="width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <span id="accountSyncDot" style="width:7px;height:7px;border-radius:99px;background:#f59e0b;display:inline-block;flex-shrink:0;"></span>
+          <span id="accountSyncText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">👤 登录 / 注册账号</span>
+        </button>
       </div>
     </aside>
 
@@ -1223,37 +1291,59 @@
       <section class="section-view" id="view-planner">
         <div class="page-header">
           <div>
-            <h1 class="page-title">每日时间块与实验计时器</h1>
-            <p class="page-desc">计时结束将持续循环响铃直至手动停止，自动同步组会与实验记录待办</p>
+            <h1 class="page-title">实验大日历、时间块与计时器</h1>
+            <p class="page-desc">支持跨天拖拽移动任务块、点击随时修改日期与时间段，并自动联动组会待办与 Protocol 快捷闹钟</p>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <input type="date" id="plannerDate" style="width:auto;" />
-            <button class="btn btn-secondary btn-sm" id="copyPlanMdBtn" type="button">复制今日计划</button>
+            <button class="btn btn-secondary btn-sm" id="copyPlanMdBtn" type="button">复制当日计划</button>
           </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="cal-toolbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="card-title" style="margin:0;">跨天实验大日历</div>
+              <span id="calRangeTitle" style="font-size:13px;color:var(--text-soft);font-weight:600;"></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" id="calPrevBtn">‹ 上一段</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="calTodayBtn">今天</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="calNextBtn">下一段 ›</button>
+              <button type="button" class="btn btn-primary btn-sm" id="calModeWeekBtn">周视图</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="calModeMonthBtn">月视图</button>
+            </div>
+          </div>
+          <form id="addBlockForm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;">
+            <span id="selectedDayBadge" class="tag tag-mol" style="font-size:12px;white-space:nowrap;">当前日期</span>
+            <input type="time" id="blockStart" value="09:00" style="width:94px;" required />
+            <span style="color:var(--text-soft);font-size:12px;">至</span>
+            <input type="time" id="blockEnd" value="10:00" style="width:94px;" required />
+            <select id="blockCat" style="width:104px;">
+              <option value="分子">分子实验</option>
+              <option value="细胞">细胞房</option>
+              <option value="小鼠">动物房</option>
+              <option value="免疫">流式/组织</option>
+              <option value="文献">文献/AI</option>
+              <option value="组会">组会/PPT</option>
+            </select>
+            <select id="blockSpanDays" style="width:88px;" title="连续排期天数（适合跨天实验）">
+              <option value="1">单日</option>
+              <option value="2">连续2天</option>
+              <option value="3">连续3天</option>
+              <option value="4">连续4天</option>
+              <option value="5">连续5天</option>
+              <option value="7">连续7天</option>
+            </select>
+            <input type="text" id="blockTitle" placeholder="直接在此输入实验任务添加到选中日期（或点日历每天的 + 号）" style="flex:1;min-width:180px;" required />
+            <button class="btn btn-primary btn-sm" type="submit">+ 添加到日历</button>
+          </form>
+          <div style="font-size:12px;color:var(--text-soft);margin-bottom:10px;">💡 点每天右上角 <strong>+</strong> 直接往那天加任务；电脑可拖动任务块跨天挪动；点击任务块可改时间/日期，勾选框可直接打卡。</div>
+          <div id="plannerCalContainer"></div>
         </div>
 
         <div class="grid-2">
           <div class="card">
-            <div class="card-header"><div class="card-title">今日时间块 (Time-blocking)</div></div>
-            <form id="addBlockForm" style="display:grid;grid-template-columns:95px 95px 1fr;gap:8px;margin-bottom:10px;">
-              <input type="time" id="blockStart" value="09:00" required />
-              <input type="time" id="blockEnd" value="10:00" required />
-              <select id="blockCat">
-                <option value="分子">分子实验</option>
-                <option value="细胞">细胞房</option>
-                <option value="小鼠">动物房</option>
-                <option value="免疫">流式/组织</option>
-                <option value="文献">文献/AI</option>
-                <option value="组会">组会/PPT</option>
-              </select>
-              <input type="text" id="blockTitle" placeholder="输入实验或任务内容（如：提脾脏 RNA）" style="grid-column:1 / 3;" required />
-              <button class="btn btn-primary" type="submit">添加时间块</button>
-            </form>
-            <div class="item-list" id="scheduleList"></div>
-          </div>
-
-          <div>
-            <div class="card">
               <div class="card-header">
                 <div class="card-title">实验台多路倒计时器</div>
                 <button class="btn btn-secondary btn-sm" id="testAlarmBtn" type="button">测试铃声</button>
@@ -1271,9 +1361,15 @@
                 <div class="card-title">组会待办联动 (#todo)</div>
                 <span class="tag tag-lit" id="syncedTodoCount">0 项未完成</span>
               </div>
+              <form id="addSyncedTodoForm" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                <select id="syncedTodoMeetingSelect" title="选择关联的组会记录" style="width:100%;font-size:12.5px;padding:6px 9px;"></select>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <input type="text" id="syncedTodoInput" placeholder="输入新的组会待办（自动同步至组会与复盘）" style="flex:1;min-width:140px;" required />
+                  <button class="btn btn-primary btn-sm" type="submit">+ 添加待办</button>
+                </div>
+              </form>
               <div class="item-list" id="syncedTodoList"></div>
             </div>
-          </div>
         </div>
       </section>
 
@@ -1876,6 +1972,102 @@
     </div>
   </div>
 
+  <!-- Schedule Block Edit Modal -->
+  <div id="scheduleEditModal" class="edit-modal-backdrop">
+    <div class="edit-modal-card">
+      <div class="card-header" style="margin-bottom:12px;">
+        <div class="card-title">编辑实验任务块</div>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeSchEditBtn">✕</button>
+      </div>
+      <form id="scheduleEditForm" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="hidden" id="editSchId" />
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="field" style="flex:1;margin:0;"><label>实验日期</label><input type="date" id="editSchDate" required /></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="editSchPrevDay" style="margin-top:18px;" title="前移一天">-1天</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="editSchNextDay" style="margin-top:18px;" title="顺延一天">+1天</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="field" style="margin:0;"><label>开始时间</label><input type="time" id="editSchStart" required /></div>
+          <div class="field" style="margin:0;"><label>结束时间</label><input type="time" id="editSchEnd" required /></div>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>实验分类</label>
+          <select id="editSchCat">
+            <option value="分子">分子实验</option>
+            <option value="细胞">细胞房</option>
+            <option value="小鼠">动物房</option>
+            <option value="免疫">流式/组织</option>
+            <option value="文献">文献/AI</option>
+            <option value="组会">组会/PPT</option>
+          </select>
+        </div>
+        <div class="field" style="margin:0;">
+          <label>任务内容</label>
+          <input type="text" id="editSchTitle" required />
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="editSchDone" style="width:16px;height:16px;accent-color:var(--primary);" /> 标记为已完成
+        </label>
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;">
+          <button type="button" class="btn btn-danger btn-sm" id="editSchDeleteBtn">删除任务块</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="cancelSchEditBtn">取消</button>
+            <button type="submit" class="btn btn-primary btn-sm">保存修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase Multi-User Account & Cloud Sync Modal -->
+  <div id="sbAuthModal" class="edit-modal-backdrop">
+    <div class="edit-modal-card" style="max-width:420px;">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-title">☁️ 个人账号与多端云同步</div>
+        <button type="button" class="btn btn-secondary btn-sm" id="closeSbModalBtn">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-soft);line-height:1.55;margin-bottom:12px;background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
+        一人一账号、数据按账号隔离。在 Mac 和 iPhone 登录同一个邮箱账号，实验大日历、Protocol、ELN 与组会待办将自动云端同步；断网时仍可离线使用。
+      </div>
+      <div id="sbLoggedOutView" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="field" style="margin:0;">
+          <label>邮箱账号</label>
+          <input type="email" id="sbEmailInput" placeholder="输入你的常用邮箱" autocomplete="email" />
+        </div>
+        <div class="field" style="margin:0;">
+          <label>密码（至少 6 位）</label>
+          <input type="password" id="sbPassInput" placeholder="输入密码" autocomplete="current-password" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="sbLoginBtn" style="flex:1;">登录并同步</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="sbSignupBtn" style="flex:1;">注册新账号</button>
+        </div>
+      </div>
+      <div id="sbLoggedInView" style="display:none;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;background:var(--primary-tint);border:1px solid var(--primary);">
+          <div>
+            <div style="font-size:11.5px;color:var(--text-soft);">当前已登录账号</div>
+            <div id="sbCurrentEmail" style="font-size:13.5px;font-weight:700;color:var(--primary);"></div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="sbLogoutBtn">退出</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="sbAutoSyncChk" checked style="width:16px;height:16px;accent-color:var(--primary);" />
+          开启自动同步（修改后 2.5 秒自动上传，切回页面自动拉取）
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="sbSyncNowBtn" style="flex:1;">🔄 立即智能同步</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="sbForcePushBtn">⬆️ 本地覆盖云端</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="sbForcePullBtn">⬇️ 云端覆盖本地</button>
+        </div>
+      </div>
+      <div id="sbStatusMsg" style="margin-top:10px;font-size:12.5px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border);color:var(--text-soft);">输入邮箱和密码即可登录或注册个人账号。</div>
+    </div>
+  </div>
+
+  <!-- Floating Active Timer Dock (visible across all views) -->
+  <div id="floatingTimerDock" class="floating-timer-dock"></div>
+
   <script>
     (function () {
       'use strict';
@@ -2024,10 +2216,12 @@
         } catch (e) {}
       }
 
-      function saveState() {
+      function saveState(skipCloudPush) {
         try {
+          if (!skipCloudPush) state._updatedAt = Date.now();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           updateStorageBadge();
+          if (!skipCloudPush && typeof scheduleSbAutoPush === 'function') scheduleSbAutoPush();
         } catch (e) {
           showToast('⚠️ 浏览器本地存储空间已满，请先导出 JSON 备份或删除部分大图（原始大图建议存 Obsidian）');
         }
@@ -2080,24 +2274,73 @@
         return list;
       }
 
-      // --- LOOPING LAB ALARM ---
+      // --- LOOPING LAB ALARM (Loud Dual-Tone Digital Lab Timer + iOS/Safari Unlock) ---
+      let sharedAudioCtx = null;
+      function getSharedAudioCtx() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+        return sharedAudioCtx;
+      }
+      function unlockLabAudio(playConfirm) {
+        try {
+          const ctx = getSharedAudioCtx();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1320, now);
+          gain.gain.setValueAtTime(playConfirm ? 0.28 : 0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (playConfirm ? 0.09 : 0.02));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + (playConfirm ? 0.1 : 0.03));
+        } catch (e) {}
+      }
+      ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+        window.addEventListener(ev, () => unlockLabAudio(false), { once: true, passive: true });
+      });
+
       function playBeepBurst() {
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
-          [0, 0.22, 0.44].forEach(offset => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(1046.5, ctx.currentTime + offset);
-            gain.gain.setValueAtTime(0.22, ctx.currentTime + offset);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.16);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(ctx.currentTime + offset);
-            osc.stop(ctx.currentTime + offset + 0.17);
-          });
+          const ctx = getSharedAudioCtx();
+          if (!ctx) return;
+          const fire = () => {
+            const now = ctx.currentTime;
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-12, now);
+            comp.knee.setValueAtTime(12, now);
+            comp.ratio.setValueAtTime(12, now);
+            comp.connect(ctx.destination);
+            // 4 crisp loud dual-tone beeps (2100Hz + 2750Hz square/sawtooth) like a real digital lab timer
+            [0, 0.16, 0.32, 0.48].forEach(offset => {
+              const t0 = now + offset;
+              [2100, 2750].forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = idx === 0 ? 'square' : 'sawtooth';
+                osc.frequency.setValueAtTime(freq, t0);
+                gain.gain.setValueAtTime(0.001, t0);
+                gain.gain.linearRampToValueAtTime(idx === 0 ? 0.65 : 0.35, t0 + 0.01);
+                gain.gain.setValueAtTime(idx === 0 ? 0.65 : 0.35, t0 + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.13);
+                osc.connect(gain);
+                gain.connect(comp);
+                osc.start(t0);
+                osc.stop(t0 + 0.14);
+              });
+            });
+          };
+          if (ctx.state === 'suspended') {
+            ctx.resume().then(fire).catch(() => {});
+          } else {
+            fire();
+          }
+          if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 220]);
         } catch (e) {}
       }
 
@@ -2106,8 +2349,8 @@
         document.getElementById('alarmText').textContent = `⏰ 计时结束：${label}`;
         document.getElementById('alarmBanner').classList.add('active');
         playBeepBurst();
-        alarmInterval = setInterval(playBeepBurst, 1500);
-        alarmTimeout = setTimeout(stopLoopingAlarm, 45000);
+        alarmInterval = setInterval(playBeepBurst, 1100);
+        alarmTimeout = setTimeout(stopLoopingAlarm, 60000);
       }
 
       function stopLoopingAlarm() {
@@ -2369,31 +2612,311 @@
       function catTagClass(cat) {
         if (cat === '分子') return 'tag-mol'; if (cat === '细胞') return 'tag-cell'; if (cat === '小鼠') return 'tag-mouse'; if (cat === '免疫') return 'tag-imm'; if (cat === '文献' || cat === '组会') return 'tag-lit'; return 'tag-gen';
       }
+      function toIsoDate(dt) {
+        const y = dt.getFullYear(), m = String(dt.getMonth() + 1).padStart(2, '0'), d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      function parseIsoDate(str) {
+        const parts = (str || '').split('-').map(Number);
+        if (parts.length === 3 && parts[0]) return new Date(parts[0], parts[1] - 1, parts[2]);
+        return new Date();
+      }
+      function addDaysIso(iso, delta) {
+        const dt = parseIsoDate(iso);
+        dt.setDate(dt.getDate() + delta);
+        return toIsoDate(dt);
+      }
+      let calViewMode = 'week';
+      let calAnchorIso = document.getElementById('plannerDate').value || toIsoDate(new Date());
+      let draggedSchId = null;
+
+      function ensureScheduleDates() {
+        const fallback = document.getElementById('plannerDate').value || toIsoDate(new Date());
+        let migrated = false;
+        state.schedule.forEach(s => { if (!s.date) { s.date = fallback; migrated = true; } });
+        if (migrated) saveState();
+      }
+
+      function openScheduleEditModal(sid) {
+        const item = state.schedule.find(s => s.id === sid);
+        if (!item) return;
+        document.getElementById('editSchId').value = item.id;
+        document.getElementById('editSchDate').value = item.date || document.getElementById('plannerDate').value;
+        document.getElementById('editSchStart').value = item.start || '09:00';
+        document.getElementById('editSchEnd').value = item.end || '10:00';
+        document.getElementById('editSchCat').value = item.cat || '分子';
+        document.getElementById('editSchTitle').value = item.title || '';
+        document.getElementById('editSchDone').checked = !!item.done;
+        document.getElementById('scheduleEditModal').classList.add('open');
+      }
+      function closeScheduleEditModal() {
+        document.getElementById('scheduleEditModal').classList.remove('open');
+      }
+      document.getElementById('closeSchEditBtn').addEventListener('click', closeScheduleEditModal);
+      document.getElementById('cancelSchEditBtn').addEventListener('click', closeScheduleEditModal);
+      document.getElementById('scheduleEditModal').addEventListener('click', e => {
+        if (e.target.id === 'scheduleEditModal') closeScheduleEditModal();
+      });
+      document.getElementById('editSchPrevDay').addEventListener('click', () => {
+        const inp = document.getElementById('editSchDate');
+        inp.value = addDaysIso(inp.value, -1);
+      });
+      document.getElementById('editSchNextDay').addEventListener('click', () => {
+        const inp = document.getElementById('editSchDate');
+        inp.value = addDaysIso(inp.value, 1);
+      });
+      document.getElementById('scheduleEditForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('editSchId').value;
+        const item = state.schedule.find(s => s.id === id);
+        if (!item) return;
+        item.date = document.getElementById('editSchDate').value;
+        item.start = document.getElementById('editSchStart').value;
+        item.end = document.getElementById('editSchEnd').value;
+        item.cat = document.getElementById('editSchCat').value;
+        item.title = document.getElementById('editSchTitle').value.trim() || item.title;
+        item.done = document.getElementById('editSchDone').checked;
+        saveState();
+        closeScheduleEditModal();
+        renderSchedule();
+        showToast('已更新任务块时间与日期');
+      });
+      document.getElementById('editSchDeleteBtn').addEventListener('click', () => {
+        const id = document.getElementById('editSchId').value;
+        state.schedule = state.schedule.filter(s => s.id !== id);
+        saveState();
+        closeScheduleEditModal();
+        renderSchedule();
+        showToast('已删除任务块');
+      });
+
+      function renderBigCalendar() {
+        ensureScheduleDates();
+        const container = document.getElementById('plannerCalContainer');
+        const rangeTitle = document.getElementById('calRangeTitle');
+        const selectedIso = document.getElementById('plannerDate').value || toIsoDate(new Date());
+        const todayIso = toIsoDate(new Date());
+        const dowNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+        document.getElementById('calModeWeekBtn').className = `btn btn-sm ${calViewMode === 'week' ? 'btn-primary' : 'btn-secondary'}`;
+        document.getElementById('calModeMonthBtn').className = `btn btn-sm ${calViewMode === 'month' ? 'btn-primary' : 'btn-secondary'}`;
+
+        if (calViewMode === 'week') {
+          const anchor = parseIsoDate(calAnchorIso);
+          const day = anchor.getDay();
+          const diffToMon = (day === 0 ? -6 : 1 - day);
+          const mon = new Date(anchor);
+          mon.setDate(anchor.getDate() + diffToMon);
+          const days = Array.from({ length: 7 }, (_, i) => {
+            const d = new Date(mon);
+            d.setDate(mon.getDate() + i);
+            return { iso: toIsoDate(d), label: `${d.getMonth() + 1}/${d.getDate()}`, dow: dowNames[i] };
+          });
+          rangeTitle.textContent = `${days[0].iso} 至 ${days[6].iso}`;
+          container.innerHTML = `<div class="cal-week-grid">${days.map(d => {
+            const items = state.schedule.filter(s => s.date === d.iso).sort((a, b) => a.start.localeCompare(b.start));
+            const cls = ['cal-day-col', d.iso === todayIso ? 'is-today' : '', d.iso === selectedIso ? 'is-selected' : ''].filter(Boolean).join(' ');
+            return `<div class="${cls}" data-caldate="${d.iso}">
+              <div class="cal-day-head" data-pickdate="${d.iso}">
+                <span style="display:flex;align-items:center;gap:4px;">${d.dow} ${d.label}${d.iso === todayIso ? ' <span class="cal-today-dot">今天</span>' : ''}</span>
+                <button type="button" class="cal-quick-add-btn" data-adddate="${d.iso}" title="往 ${d.iso} 添加时间块">+</button>
+              </div>
+              <div class="cal-day-body">
+                ${items.length === 0 ? '<div style="font-size:11.5px;color:var(--text-soft);opacity:.65;padding:6px 2px;">点右上角 + 添加或拖入</div>' : items.map(s => `<div class="cal-block ${s.done ? 'done' : ''}" draggable="true" data-sid="${s.id}" data-cat="${escapeHtml(s.cat)}" title="拖动可跨天移动，点击可编辑时间段">
+                  <div class="cal-block-time">
+                    <span style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cal-block-chk" data-chksid="${s.id}" ${s.done ? 'checked' : ''} title="标记完成" />${escapeHtml(s.start)}–${escapeHtml(s.end)}</span>
+                    <span class="tag ${catTagClass(s.cat)}" style="padding:0 5px;font-size:10px;">${escapeHtml(s.cat)}</span>
+                  </div>
+                  <div class="cal-block-title">${escapeHtml(s.title)}</div>
+                </div>`).join('')}
+              </div>
+            </div>`;
+          }).join('')}</div>`;
+        } else {
+          const anchor = parseIsoDate(calAnchorIso);
+          const year = anchor.getFullYear(), month = anchor.getMonth();
+          rangeTitle.textContent = `${year} 年 ${month + 1} 月`;
+          const first = new Date(year, month, 1);
+          const startOffset = (first.getDay() === 0 ? 6 : first.getDay() - 1);
+          const startDate = new Date(year, month, 1 - startOffset);
+          const cells = Array.from({ length: 42 }, (_, i) => {
+            const d = new Date(startDate);
+            d.setDate(startDate.getDate() + i);
+            return { iso: toIsoDate(d), dayNum: d.getDate(), inMonth: d.getMonth() === month };
+          });
+          container.innerHTML = `<div class="cal-month-grid">${dowNames.map(w => `<div class="cal-month-dow">${w}</div>`).join('')}${cells.map(c => {
+            const items = state.schedule.filter(s => s.date === c.iso).sort((a, b) => a.start.localeCompare(b.start));
+            const cls = ['cal-month-cell', !c.inMonth ? 'other-month' : '', c.iso === todayIso ? 'is-today' : '', c.iso === selectedIso ? 'is-selected' : ''].filter(Boolean).join(' ');
+            return `<div class="${cls}" data-caldate="${c.iso}" data-pickdate="${c.iso}">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;">
+                <span>${c.dayNum}${c.iso === todayIso ? ' <span style="font-size:10px;color:var(--primary);">今</span>' : ''}</span>
+                <button type="button" class="cal-quick-add-btn" data-adddate="${c.iso}" title="往 ${c.iso} 添加时间块" style="width:18px;height:18px;font-size:12px;">+</button>
+              </div>
+              ${items.map(s => `<div class="cal-month-pill ${s.done ? 'done' : ''}" draggable="true" data-sid="${s.id}" title="${escapeHtml(s.start)}-${escapeHtml(s.end)} ${escapeHtml(s.title)}">${escapeHtml(s.start)} ${escapeHtml(s.title)}</div>`).join('')}
+            </div>`;
+          }).join('')}</div>`;
+        }
+      }
+
+      document.getElementById('calPrevBtn').addEventListener('click', () => {
+        calAnchorIso = addDaysIso(calAnchorIso, calViewMode === 'week' ? -7 : -30);
+        renderBigCalendar();
+      });
+      document.getElementById('calNextBtn').addEventListener('click', () => {
+        calAnchorIso = addDaysIso(calAnchorIso, calViewMode === 'week' ? 7 : 30);
+        renderBigCalendar();
+      });
+      document.getElementById('calTodayBtn').addEventListener('click', () => {
+        const t = toIsoDate(new Date());
+        document.getElementById('plannerDate').value = t;
+        calAnchorIso = t;
+        renderSchedule();
+      });
+      document.getElementById('calModeWeekBtn').addEventListener('click', () => { calViewMode = 'week'; renderBigCalendar(); });
+      document.getElementById('calModeMonthBtn').addEventListener('click', () => { calViewMode = 'month'; renderBigCalendar(); });
+      document.getElementById('plannerDate').addEventListener('change', () => {
+        calAnchorIso = document.getElementById('plannerDate').value || toIsoDate(new Date());
+        renderSchedule();
+      });
+
+      const calEl = document.getElementById('plannerCalContainer');
+      calEl.addEventListener('dragstart', e => {
+        const blk = e.target.closest('[data-sid]');
+        if (!blk) return;
+        draggedSchId = blk.dataset.sid;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', draggedSchId);
+      });
+      calEl.addEventListener('dragover', e => {
+        const col = e.target.closest('[data-caldate]');
+        if (!col) return;
+        e.preventDefault();
+        col.classList.add('drag-over');
+      });
+      calEl.addEventListener('dragleave', e => {
+        const col = e.target.closest('[data-caldate]');
+        if (col) col.classList.remove('drag-over');
+      });
+      calEl.addEventListener('drop', e => {
+        const col = e.target.closest('[data-caldate]');
+        if (!col) return;
+        e.preventDefault();
+        col.classList.remove('drag-over');
+        const sid = draggedSchId || e.dataTransfer.getData('text/plain');
+        const targetDate = col.dataset.caldate;
+        const item = state.schedule.find(s => s.id === sid);
+        if (item && targetDate && item.date !== targetDate) {
+          item.date = targetDate;
+          saveState();
+          renderSchedule();
+          showToast(`已将任务块移动至 ${targetDate}`);
+        }
+        draggedSchId = null;
+      });
+      calEl.addEventListener('change', e => {
+        if (!e.target.classList.contains('cal-block-chk')) return;
+        e.stopPropagation();
+        const item = state.schedule.find(s => s.id === e.target.dataset.chksid);
+        if (item) { item.done = e.target.checked; saveState(); renderSchedule(); }
+      });
+      calEl.addEventListener('click', e => {
+        if (e.target.classList.contains('cal-block-chk')) return;
+        const addBtn = e.target.closest('[data-adddate]');
+        if (addBtn) {
+          const d = addBtn.dataset.adddate;
+          document.getElementById('plannerDate').value = d;
+          calAnchorIso = d;
+          renderSchedule();
+          const inp = document.getElementById('blockTitle');
+          inp.focus();
+          showToast(`已选中 ${d}，直接输入任务即可添加`);
+          return;
+        }
+        const blk = e.target.closest('[data-sid]');
+        if (blk) { openScheduleEditModal(blk.dataset.sid); return; }
+        const pick = e.target.closest('[data-pickdate], [data-caldate]');
+        if (pick) {
+          const d = pick.dataset.pickdate || pick.dataset.caldate;
+          if (d) {
+            document.getElementById('plannerDate').value = d;
+            calAnchorIso = d;
+            renderSchedule();
+          }
+        }
+      });
+
       function renderSchedule() {
-        const sorted = [...state.schedule].sort((a, b) => a.start.localeCompare(b.start));
-        const el = document.getElementById('scheduleList');
-        el.innerHTML = sorted.length === 0 ? '<div style="color:var(--text-soft);font-size:13.5px;padding:10px 0;">今日尚未安排时间块。</div>' : sorted.map(s => `<div class="schedule-item ${s.done ? 'done' : ''}" data-sid="${s.id}"><input type="checkbox" class="sch-toggle" ${s.done ? 'checked' : ''} style="width:17px;height:17px;accent-color:var(--primary);" /><span class="time-pill">${escapeHtml(s.start)}–${escapeHtml(s.end)}</span><span class="tag ${catTagClass(s.cat)}">${escapeHtml(s.cat)}</span><span class="item-text">${escapeHtml(s.title)}</span><button type="button" class="btn btn-danger btn-sm sch-del">删</button></div>`).join('');
+        ensureScheduleDates();
+        const curDate = document.getElementById('plannerDate').value || toIsoDate(new Date());
+        const badge = document.getElementById('selectedDayBadge');
+        if (badge) badge.textContent = curDate;
+        renderBigCalendar();
       }
       document.getElementById('addBlockForm').addEventListener('submit', e => {
         e.preventDefault();
-        state.schedule.push({ id: 's' + Date.now(), start: document.getElementById('blockStart').value, end: document.getElementById('blockEnd').value, cat: document.getElementById('blockCat').value, title: document.getElementById('blockTitle').value.trim(), done: false });
-        document.getElementById('blockTitle').value = ''; saveState(); renderSchedule();
+        const baseDate = document.getElementById('plannerDate').value || toIsoDate(new Date());
+        const span = Math.max(1, parseInt(document.getElementById('blockSpanDays').value, 10) || 1);
+        const start = document.getElementById('blockStart').value;
+        const end = document.getElementById('blockEnd').value;
+        const cat = document.getElementById('blockCat').value;
+        const rawTitle = document.getElementById('blockTitle').value.trim();
+        for (let i = 0; i < span; i++) {
+          const d = addDaysIso(baseDate, i);
+          const t = span > 1 ? `Day ${i + 1}/${span} · ${rawTitle}` : rawTitle;
+          state.schedule.push({ id: 's' + Date.now() + '_' + i, date: d, start, end, cat, title: t, done: false });
+        }
+        document.getElementById('blockTitle').value = '';
+        document.getElementById('blockSpanDays').value = '1';
+        saveState(); renderSchedule();
+        showToast(span > 1 ? `已在日历连续 ${span} 天排入跨天任务块` : `已添加到 ${baseDate}`);
       });
-      document.getElementById('scheduleList').addEventListener('change', e => { if (!e.target.classList.contains('sch-toggle')) return; const item = state.schedule.find(s => s.id === e.target.closest('.schedule-item').dataset.sid); if (item) { item.done = e.target.checked; saveState(); renderSchedule(); } });
-      document.getElementById('scheduleList').addEventListener('click', e => { if (!e.target.classList.contains('sch-del')) return; state.schedule = state.schedule.filter(s => s.id !== e.target.closest('.schedule-item').dataset.sid); saveState(); renderSchedule(); });
       document.getElementById('copyPlanMdBtn').addEventListener('click', () => {
-        let md = `## ${document.getElementById('plannerDate').value} 实验时间块\n`;
-        [...state.schedule].sort((a, b) => a.start.localeCompare(b.start)).forEach(s => { md += `- [${s.done ? 'x' : ' '}] ${s.start} - ${s.end} [${s.cat}] ${s.title}\n`; });
-        copyText(md, '已复制今日计划 Markdown');
+        const curDate = document.getElementById('plannerDate').value || toIsoDate(new Date());
+        let md = `## ${curDate} 实验时间块\n`;
+        state.schedule.filter(s => s.date === curDate).sort((a, b) => a.start.localeCompare(b.start)).forEach(s => { md += `- [${s.done ? 'x' : ' '}] ${s.start} - ${s.end} [${s.cat}] ${s.title}\n`; });
+        copyText(md, '已复制当日计划 Markdown');
       });
 
       function fmtClock(sec) {
         const s = Math.max(0, Math.floor(sec)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60, pad = n => String(n).padStart(2, '0');
         return h > 0 ? `${pad(h)}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
       }
+      function renderFloatingTimers() {
+        const dock = document.getElementById('floatingTimerDock');
+        if (!dock) return;
+        const active = state.timers.filter(t => t.running || t.leftSec <= 0);
+        dock.innerHTML = active.map(t => `<div class="floating-timer-pill ${t.leftSec <= 0 ? 'finished' : ''}" data-tid="${t.id}">
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⏱ ${escapeHtml(t.label)}</div>
+            <div style="font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;color:${t.leftSec <= 0 ? '#dc2626' : 'var(--primary)'};">${t.leftSec <= 0 ? '时间到！' : fmtClock(t.leftSec)}</div>
+          </div>
+          <div style="display:flex;gap:4px;flex-shrink:0;">
+            ${t.leftSec <= 0
+              ? '<button type="button" class="btn btn-danger btn-sm ftm-stop">停铃</button>'
+              : `<button type="button" class="btn btn-secondary btn-sm ftm-toggle">${t.running ? '暂停' : '继续'}</button>`}
+            <button type="button" class="btn btn-secondary btn-sm ftm-reset" title="重置">↺</button>
+          </div>
+        </div>`).join('');
+      }
+      document.getElementById('floatingTimerDock').addEventListener('click', e => {
+        const pill = e.target.closest('.floating-timer-pill'); if (!pill) return;
+        const t = state.timers.find(x => x.id === pill.dataset.tid); if (!t) return;
+        if (e.target.classList.contains('ftm-toggle')) { t.running = !t.running; renderTimers(); }
+        else if (e.target.classList.contains('ftm-stop') || e.target.classList.contains('ftm-reset')) {
+          t.running = false; t.leftSec = t.totalSec; stopLoopingAlarm(); renderTimers();
+        }
+      });
+      function startQuickTimer(label, secs) {
+        unlockLabAudio(true);
+        const cleanSecs = Math.max(5, Math.round(secs || 60));
+        state.timers.unshift({ id: 't' + Date.now(), label: label || '实验步骤计时', totalSec: cleanSecs, leftSec: cleanSecs, running: true });
+        saveState();
+        renderTimers();
+        showToast(`⏱ 已直接启动闹钟：${label} (${fmtClock(cleanSecs)})`);
+      }
       function renderTimers() {
         const el = document.getElementById('timerList');
         el.innerHTML = state.timers.length === 0 ? '<div style="color:var(--text-soft);font-size:13px;">暂无计时器</div>' : state.timers.map(t => `<div class="timer-card ${t.leftSec <= 0 ? 'finished' : ''}" data-tid="${t.id}"><div><div style="font-size:13.5px;font-weight:600;">${escapeHtml(t.label)}</div><div class="timer-clock">${fmtClock(t.leftSec)}</div></div><div style="display:flex;gap:6px;"><button type="button" class="btn ${t.running ? 'btn-secondary' : 'btn-primary'} btn-sm tm-toggle">${t.running ? '暂停' : '开始'}</button><button type="button" class="btn btn-secondary btn-sm tm-reset">重置</button><button type="button" class="btn btn-danger btn-sm tm-del">×</button></div></div>`).join('');
+        renderFloatingTimers();
       }
       function ensureTimerTick() {
         if (timerInterval) clearInterval(timerInterval);
@@ -2410,6 +2933,7 @@
       }
       document.getElementById('addTimerForm').addEventListener('submit', e => {
         e.preventDefault();
+        unlockLabAudio(true);
         const secs = Math.max(5, Math.round((parseFloat(document.getElementById('timerMins').value) || 5) * 60));
         state.timers.unshift({ id: 't' + Date.now(), label: document.getElementById('timerLabel').value.trim(), totalSec: secs, leftSec: secs, running: true });
         document.getElementById('timerLabel').value = ''; saveState(); renderTimers();
@@ -2423,15 +2947,59 @@
       });
 
       function renderSyncedTodos() {
+        const sel = document.getElementById('syncedTodoMeetingSelect');
+        if (sel) {
+          const prev = sel.value;
+          if (state.meetings.length === 0) {
+            sel.innerHTML = '<option value="__new__">暂无组会记录（添加时自动新建今日组会待办）</option>';
+          } else {
+            sel.innerHTML = state.meetings.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.date)} · ${escapeHtml(m.topic)}</option>`).join('');
+            if (prev && state.meetings.some(m => m.id === prev)) sel.value = prev;
+          }
+        }
         const items = getUndoneMeetingTodos();
         document.getElementById('syncedTodoCount').textContent = `${items.length} 项未完成`;
         const el = document.getElementById('syncedTodoList');
-        el.innerHTML = items.length === 0 ? '<div style="color:var(--text-soft);font-size:13px;">所有组会 Action Items 已完成！</div>' : items.map(x => `<div class="schedule-item" data-mid="${x.meetingId}" data-tid="${x.todo.id}"><input type="checkbox" class="sync-todo-chk" style="width:17px;height:17px;accent-color:var(--primary);" /><div style="flex:1;"><div class="item-text">${escapeHtml(x.todo.text)}</div><div style="font-size:11.5px;color:var(--text-soft);">来自组会：${escapeHtml(x.meetingTopic)} (${x.date})</div></div></div>`).join('');
+        el.innerHTML = items.length === 0 ? '<div style="color:var(--text-soft);font-size:13px;">所有组会 Action Items 已完成！</div>' : items.map(x => `<div class="schedule-item" data-mid="${x.meetingId}" data-tid="${x.todo.id}"><input type="checkbox" class="sync-todo-chk" style="width:17px;height:17px;accent-color:var(--primary);" /><div style="flex:1;"><div class="item-text">${escapeHtml(x.todo.text)}</div><div style="font-size:11.5px;color:var(--text-soft);">来自组会：${escapeHtml(x.meetingTopic)} (${x.date})</div></div><button type="button" class="btn btn-danger btn-sm sync-todo-del" title="删除此待办">删</button></div>`).join('');
       }
+      document.getElementById('addSyncedTodoForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('syncedTodoInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        const sel = document.getElementById('syncedTodoMeetingSelect');
+        let m = state.meetings.find(x => x.id === (sel ? sel.value : ''));
+        if (!m && state.meetings.length > 0) m = state.meetings[0];
+        if (!m) {
+          const d = (document.getElementById('plannerDate') && document.getElementById('plannerDate').value) || new Date().toISOString().slice(0, 10);
+          m = { id: 'm' + Date.now(), date: d, topic: '组会待办（每日计划快捷添加）', summary: '', feedback: '', todos: [] };
+          state.meetings.unshift(m);
+        }
+        if (!Array.isArray(m.todos)) m.todos = [];
+        m.todos.push({ id: 'mt' + Date.now(), text, done: false });
+        inp.value = '';
+        saveState();
+        renderSyncedTodos();
+        renderMeetings();
+        renderNav();
+        showToast('已添加组会待办并同步至组会记录');
+      });
       document.getElementById('syncedTodoList').addEventListener('change', e => {
         if (!e.target.classList.contains('sync-todo-chk')) return;
         const row = e.target.closest('.schedule-item'), m = state.meetings.find(x => x.id === row.dataset.mid);
         if (m) { const td = m.todos.find(t => t.id === row.dataset.tid); if (td) { td.done = true; saveState(); renderSyncedTodos(); renderMeetings(); renderNav(); showToast('已同步完成状态'); } }
+      });
+      document.getElementById('syncedTodoList').addEventListener('click', e => {
+        if (!e.target.classList.contains('sync-todo-del')) return;
+        const row = e.target.closest('.schedule-item'), m = state.meetings.find(x => x.id === row.dataset.mid);
+        if (m && Array.isArray(m.todos)) {
+          m.todos = m.todos.filter(t => t.id !== row.dataset.tid);
+          saveState();
+          renderSyncedTodos();
+          renderMeetings();
+          renderNav();
+          showToast('已删除该组会待办');
+        }
       });
 
       // --- IMAGE COMPRESSION, INLINE DOC ENGINE, ANNOTATOR & LIGHTBOX ---
@@ -3043,8 +3611,51 @@
           (activeProtoSubcat === '全部' || (p.subcat || '通用') === activeProtoSubcat) &&
           (!q || (p.title + (p.subcat || '') + p.steps.map(s => s.text).join(' ')).toLowerCase().includes(q))
         );
+        function isProtoDividerText(txt) {
+          const t = (txt || '').trim();
+          return /^(=+|-{3,}|#+|【Day|【第\s*[一二三四五六七\d]+\s*天)/i.test(t) || (/^(Day\s*\d+|第\s*[一二三四五六七\d]+\s*天)\s*[:：\-—]?/i.test(t) && t.length <= 42);
+        }
+        function sanitizeStepHtml(raw) {
+          const div = document.createElement('div');
+          div.innerHTML = raw || '';
+          div.querySelectorAll('script,style,iframe,object,embed').forEach(n => n.remove());
+          div.querySelectorAll('*').forEach(el => {
+            Array.from(el.attributes).forEach(a => {
+              const name = a.name.toLowerCase();
+              if (name.startsWith('on')) el.removeAttribute(a.name);
+            });
+          });
+          return div.innerHTML;
+        }
+        function formatProtoStepText(txt, richHtml) {
+          if (richHtml && richHtml.trim()) {
+            return sanitizeStepHtml(richHtml);
+          }
+          return escapeHtml(txt).replace(/(Day\s*\d+|第\s*[一二三四五六七\d]+\s*天|过夜)/gi, '<span class="proto-day-badge">$1</span>');
+        }
+        function extractStepTimers(txt) {
+          const out = [], seen = new Set();
+          const re = /(\d+(?:\.\d+)?)\s*(?:[–\-~—]\s*(\d+(?:\.\d+)?))?\s*(小时|hr|h|分钟|min|秒|sec|s)(?![a-zA-Z])/gi;
+          let m;
+          while ((m = re.exec(txt || '')) !== null) {
+            const v1 = parseFloat(m[1]), v2 = m[2] ? parseFloat(m[2]) : null;
+            const val = v2 ? v2 : v1;
+            const unit = m[3].toLowerCase();
+            let secs = 0, label = '';
+            if (unit === 'h' || unit === 'hr' || unit === '小时') { secs = Math.round(val * 3600); label = `${v2 ? v1 + '-' + v2 : v1} h`; }
+            else if (unit === 'min' || unit === '分钟') { secs = Math.round(val * 60); label = `${v2 ? v1 + '-' + v2 : v1} min`; }
+            else { secs = Math.round(val); label = `${v2 ? v1 + '-' + v2 : v1} s`; }
+            if (secs >= 5 && secs <= 86400 && !seen.has(secs)) {
+              seen.add(secs);
+              out.push({ secs, label });
+              if (out.length >= 3) break;
+            }
+          }
+          return out;
+        }
         pGrid.innerHTML = pList.length === 0 ? '<div class="card">没有匹配的 Protocol。</div>' : pList.map(p => {
-          const doneCount = p.steps.filter(s => s.done).length;
+          const actionSteps = p.steps.filter(s => !isProtoDividerText(s.text));
+          const doneCount = actionSteps.filter(s => s.done).length;
           if (editingProtoId === p.id) {
             return `<div class="card" data-pid="${p.id}" style="margin-bottom:0;border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-tint);">
               <div class="card-header" style="margin-bottom:8px;">
@@ -3061,34 +3672,67 @@
                 <div class="field"><label>预计耗时</label><input type="text" class="pe-time" value="${escapeHtml(p.time || '')}" /></div>
               </div>
               <div class="proto-edit-box">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <label style="font-size:12px;font-weight:700;color:var(--text-soft);">操作步骤（可直接改文字、删步骤或加新步骤）</label>
-                  <button type="button" class="btn btn-secondary btn-sm proto-add-step-edit">+ 添加新步骤</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+                  <label style="font-size:12px;font-weight:700;color:var(--text-soft);">操作步骤（选中文字可加粗/变色/高亮；以 === 开头为天数分隔）</label>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm proto-add-divider-edit">+ 插入天数/阶段分隔</button>
+                    <button type="button" class="btn btn-secondary btn-sm proto-add-step-edit">+ 添加新步骤</button>
+                  </div>
+                </div>
+                <div class="proto-fmt-bar" title="先选中下方步骤里的文字，再点按钮设置样式">
+                  <button type="button" class="proto-fmt-btn" data-pcmd="bold"><b>B</b></button>
+                  <button type="button" class="proto-fmt-btn" data-pcmd="italic"><i>I</i></button>
+                  <button type="button" class="proto-fmt-btn" data-pcmd="underline"><u>U</u></button>
+                  <span style="width:1px;height:16px;background:var(--border);margin:0 2px;"></span>
+                  <button type="button" class="proto-color-dot" data-pcmd="foreColor" data-pval="#dc2626" style="background:#dc2626;" title="红字强调"></button>
+                  <button type="button" class="proto-color-dot" data-pcmd="foreColor" data-pval="#2563eb" style="background:#2563eb;" title="蓝字标注"></button>
+                  <button type="button" class="proto-color-dot" data-pcmd="foreColor" data-pval="#059669" style="background:#059669;" title="绿字标注"></button>
+                  <button type="button" class="proto-color-dot" data-pcmd="foreColor" data-pval="#d97706" style="background:#d97706;" title="橙字提醒"></button>
+                  <button type="button" class="proto-color-dot" data-pcmd="foreColor" data-pval="#0f172a" style="background:#0f172a;" title="恢复默认黑色"></button>
+                  <span style="width:1px;height:16px;background:var(--border);margin:0 2px;"></span>
+                  <button type="button" class="proto-fmt-btn" data-pcmd="hiliteColor" data-pval="#fef08a" style="background:#fef08a;color:#854d0e;" title="黄色荧光高亮">🖍 高亮</button>
+                  <button type="button" class="proto-fmt-btn" data-pcmd="removeFormat" title="清除选中文字格式">清除格式</button>
                 </div>
                 <div class="pe-steps-wrap" style="display:flex;flex-direction:column;gap:6px;">
-                  ${p.steps.map(s => `<div class="proto-edit-step-row"><textarea class="pe-step-txt">${escapeHtml(s.text)}</textarea><button type="button" class="btn btn-danger btn-sm pe-step-del" title="删除此步">×</button></div>`).join('')}
+                  ${p.steps.map(s => `<div class="proto-edit-step-row"><div class="pe-step-rich" contenteditable="true" data-done="${s.done ? '1' : '0'}" data-placeholder="输入步骤内容...">${s.html ? sanitizeStepHtml(s.html) : escapeHtml(s.text)}</div><button type="button" class="btn btn-danger btn-sm pe-step-del" title="删除此步">×</button></div>`).join('')}
                 </div>
               </div>
             </div>`;
           }
+          let stepSeq = 0;
           return `<div class="card" data-pid="${p.id}" style="margin-bottom:0;">
             <div class="card-header">
               <div>
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <span class="tag ${catTagClass(p.cat)}">${escapeHtml(p.cat)}</span>
                   ${p.subcat ? `<span class="tag tag-gen">${escapeHtml(p.subcat)}</span>` : ''}
-                  <span style="font-size:12px;color:var(--text-soft);">${escapeHtml(p.time || '')} · 进度 ${doneCount}/${p.steps.length}</span>
+                  <span style="font-size:12px;color:var(--text-soft);">${escapeHtml(p.time || '')} · 进度 ${doneCount}/${actionSteps.length}</span>
                 </div>
                 <div class="card-title" style="margin-top:6px;">${escapeHtml(p.title)}</div>
               </div>
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-secondary btn-sm proto-edit" title="编辑文字、增删步骤">✏️ 编辑</button>
+                <button type="button" class="btn btn-secondary btn-sm proto-edit" title="编辑文字、增删步骤与天数分隔">✏️ 编辑</button>
                 <button type="button" class="btn btn-secondary btn-sm proto-reset" title="一键取消当前所有步骤的完成勾选，方便下次重做（不改文字）">清空勾选</button>
                 <button type="button" class="btn btn-secondary btn-sm proto-copy">复制 MD</button>
                 <button type="button" class="btn btn-danger btn-sm proto-del" title="删除此 Protocol">删</button>
               </div>
             </div>
-            <div>${p.steps.map((s, idx) => `<label class="step-item ${s.done ? 'checked' : ''}"><input type="checkbox" class="proto-step" data-idx="${idx}" ${s.done ? 'checked' : ''} /><span style="font-size:13.5px;">${idx + 1}. ${escapeHtml(s.text)}</span></label>`).join('')}</div>
+            <div>${p.steps.map((s, idx) => {
+              if (isProtoDividerText(s.text)) {
+                const cleanTitle = s.text.replace(/^[=#\-\s]+|[=#\-\s]+$/g, '');
+                return `<div class="proto-day-divider">📅 ${escapeHtml(cleanTitle || s.text)}</div>`;
+              }
+              stepSeq += 1;
+              const timers = extractStepTimers(s.text);
+              const shortLabel = `${p.title.slice(0, 12)} · 第${stepSeq}步`;
+              return `<div class="proto-step-row ${s.done ? 'checked' : ''}">
+                <label class="proto-step-main">
+                  <input type="checkbox" class="proto-step" data-idx="${idx}" ${s.done ? 'checked' : ''} style="margin-top:3px;width:16px;height:16px;accent-color:var(--primary);flex-shrink:0;" />
+                  <span class="proto-step-text" style="font-size:13.5px;line-height:1.55;">${stepSeq}. ${formatProtoStepText(s.text, s.html)}</span>
+                </label>
+                ${timers.length ? `<div class="proto-step-timers">${timers.map(tm => `<button type="button" class="proto-timer-btn" data-sec="${tm.secs}" data-label="${escapeHtml(shortLabel + ' (' + tm.label + ')')}" title="直接启动倒计时（无需切回主页）">⏱ ${escapeHtml(tm.label)}</button>`).join('')}</div>` : ''}
+              </div>`;
+            }).join('')}</div>
           </div>`;
         }).join('');
 
@@ -3201,27 +3845,57 @@
         const p = state.protocols.find(x => x.id === e.target.closest('.card').dataset.pid);
         if (p) { p.steps[parseInt(e.target.dataset.idx, 10)].done = e.target.checked; saveState(); renderProtocolsAndPrinciples(); }
       });
+      document.getElementById('protoGrid').addEventListener('mousedown', e => {
+        if (e.target.closest('[data-pcmd]')) e.preventDefault();
+      });
       let editingProtoId = null;
       document.getElementById('protoGrid').addEventListener('click', e => {
         const card = e.target.closest('.card'); if (!card) return;
         const p = state.protocols.find(x => x.id === card.dataset.pid); if (!p) return;
+        if (e.target.classList.contains('proto-timer-btn')) {
+          const secs = parseInt(e.target.dataset.sec, 10) || 60;
+          const label = e.target.dataset.label || p.title;
+          startQuickTimer(label, secs);
+          return;
+        }
         if (e.target.classList.contains('proto-edit')) {
           editingProtoId = p.id;
           renderProtocolsAndPrinciples();
         } else if (e.target.classList.contains('proto-cancel-edit')) {
           editingProtoId = null;
           renderProtocolsAndPrinciples();
+        } else if (e.target.closest('[data-pcmd]')) {
+          const btn = e.target.closest('[data-pcmd]');
+          const cmd = btn.dataset.pcmd;
+          const val = btn.dataset.pval || null;
+          if (cmd === 'hiliteColor') {
+            if (!document.execCommand('hiliteColor', false, val)) document.execCommand('backColor', false, val);
+          } else {
+            document.execCommand(cmd, false, val);
+          }
+          return;
+        } else if (e.target.classList.contains('proto-add-divider-edit')) {
+          const wrap = card.querySelector('.pe-steps-wrap');
+          const div = document.createElement('div');
+          div.className = 'proto-edit-step-row';
+          div.innerHTML = '<div class="pe-step-rich" contenteditable="true" data-done="0" data-placeholder="例如：=== Day 2：二抗孵育与显影 ===">=== Day 2：下一阶段 ===</div><button type="button" class="btn btn-danger btn-sm pe-step-del" title="删除此分隔">×</button>';
+          wrap.appendChild(div);
+          div.querySelector('.pe-step-rich').focus();
         } else if (e.target.classList.contains('proto-add-step-edit')) {
           const wrap = card.querySelector('.pe-steps-wrap');
           const div = document.createElement('div');
           div.className = 'proto-edit-step-row';
-          div.innerHTML = '<textarea class="pe-step-txt" placeholder="输入新增步骤内容..."></textarea><button type="button" class="btn btn-danger btn-sm pe-step-del" title="删除此步">×</button>';
+          div.innerHTML = '<div class="pe-step-rich" contenteditable="true" data-done="0" data-placeholder="输入新增步骤内容（选中文字可点上方工具栏加粗/变色）..."></div><button type="button" class="btn btn-danger btn-sm pe-step-del" title="删除此步">×</button>';
           wrap.appendChild(div);
-          div.querySelector('textarea').focus();
+          div.querySelector('.pe-step-rich').focus();
         } else if (e.target.classList.contains('pe-step-del')) {
           e.target.closest('.proto-edit-step-row').remove();
         } else if (e.target.classList.contains('proto-save-edit')) {
-          const newSteps = Array.from(card.querySelectorAll('.pe-step-txt')).map(t => t.value.trim()).filter(Boolean).map(text => ({ text, done: false }));
+          const newSteps = Array.from(card.querySelectorAll('.pe-step-rich')).map(el => {
+            const text = (el.innerText || '').trim();
+            const richHtml = (el.innerHTML || '').trim();
+            return { text, html: richHtml, done: el.dataset.done === '1' };
+          }).filter(s => s.text.length > 0);
           if (!newSteps.length) { showToast('至少保留 1 个步骤'); return; }
           p.title = card.querySelector('.pe-title').value.trim() || p.title;
           p.cat = card.querySelector('.pe-cat').value;
@@ -5057,7 +5731,216 @@
       }
 
 
+      // --- v14 SUPABASE MULTI-USER ACCOUNT & AUTO CLOUD SYNC ---
+      const SUPABASE_URL = 'https://wbptmrebtqoovbfmzpxq.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_jP9ukGx5SPj_uNo-qaX1Zg_yDsLm6gy';
+      const SB_PREF_KEY = 'biophd_sb_pref_v1';
+
+      let sbPref = { autoSync: true, lastSyncAt: 0 };
+      let sbClient = null;
+      let sbUser = null;
+      let sbPushTimer = null;
+      let sbBusy = false;
+      let sbLastCheck = 0;
+
+      try {
+        const savedPref = JSON.parse(localStorage.getItem(SB_PREF_KEY) || '{}');
+        sbPref = { autoSync: savedPref.autoSync !== false, lastSyncAt: savedPref.lastSyncAt || 0 };
+      } catch (e) {}
+
+      function saveSbPref() {
+        try { localStorage.setItem(SB_PREF_KEY, JSON.stringify(sbPref)); } catch (e) {}
+      }
+      function fmtSbTime(ts) {
+        if (!ts) return '';
+        const d = new Date(ts);
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+      function setSbUi(mode, msgText) {
+        const dot = document.getElementById('accountSyncDot');
+        const txt = document.getElementById('accountSyncText');
+        const msg = document.getElementById('sbStatusMsg');
+        const outView = document.getElementById('sbLoggedOutView');
+        const inView = document.getElementById('sbLoggedInView');
+        const emailEl = document.getElementById('sbCurrentEmail');
+        if (outView && inView) {
+          outView.style.display = sbUser ? 'none' : 'flex';
+          inView.style.display = sbUser ? 'flex' : 'none';
+          if (emailEl && sbUser) emailEl.textContent = sbUser.email || sbUser.id;
+        }
+        if (dot && txt) {
+          if (!sbUser) {
+            dot.style.background = '#f59e0b';
+            txt.textContent = '👤 登录 / 注册账号';
+          } else if (mode === 'syncing') {
+            dot.style.background = '#2563eb';
+            txt.textContent = '☁️ 正在同步...';
+          } else if (mode === 'err') {
+            dot.style.background = '#dc2626';
+            txt.textContent = '☁️ 同步异常（点此查看）';
+          } else {
+            dot.style.background = '#16a34a';
+            const shortMail = (sbUser.email || '').split('@')[0].slice(0, 10);
+            txt.textContent = `☁️ ${shortMail || '已登录'} · ${fmtSbTime(sbPref.lastSyncAt) || '已同步'}`;
+          }
+        }
+        if (msg && msgText) {
+          msg.textContent = msgText;
+          msg.style.color = mode === 'err' ? '#dc2626' : (mode === 'ok' ? '#15803d' : 'var(--text-soft)');
+        }
+      }
+      function ensureSbClient() {
+        if (sbClient) return true;
+        if (!window.supabase || !window.supabase.createClient) return false;
+        try {
+          sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          return true;
+        } catch (e) { return false; }
+      }
+      async function sbSync(direction, silent) {
+        if (!ensureSbClient() || !sbUser || sbBusy) return;
+        sbBusy = true;
+        setSbUi('syncing', '正在与云端数据库同步...');
+        try {
+          if (direction === 'push') {
+            state._updatedAt = state._updatedAt || Date.now();
+            const { error } = await sbClient.from('workbench_states').upsert({
+              user_id: sbUser.id,
+              data: state,
+              updated_at: state._updatedAt
+            }, { onConflict: 'user_id' });
+            if (error) throw error;
+            sbPref.lastSyncAt = Date.now();
+            saveSbPref();
+            setSbUi('ok', `✅ 本地数据已上传至云端 (${fmtSbTime(sbPref.lastSyncAt)})`);
+            if (!silent) showToast('☁️ 已上传到云端账号');
+            return;
+          }
+          const { data: row, error: fetchErr } = await sbClient
+            .from('workbench_states')
+            .select('data, updated_at')
+            .eq('user_id', sbUser.id)
+            .maybeSingle();
+          if (fetchErr) throw fetchErr;
+          const cloudTs = (row && Number(row.updated_at)) || 0;
+          const localTs = Number(state._updatedAt) || 0;
+          if (direction === 'pull' || (direction === 'smart' && row && row.data && cloudTs > localTs)) {
+            if (!row || !row.data) throw new Error('云端该账号暂无存档，请先点「本地覆盖云端」上传');
+            state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), row.data);
+            state._updatedAt = cloudTs || Date.now();
+            saveState(true);
+            initAll();
+            sbPref.lastSyncAt = Date.now();
+            saveSbPref();
+            setSbUi('ok', `✅ 已从云端拉取最新数据 (${fmtSbTime(sbPref.lastSyncAt)})`);
+            if (!silent || cloudTs > localTs) showToast('☁️ 已同步云端最新工作台数据');
+          } else if (direction === 'smart' && (!row || localTs > cloudTs)) {
+            state._updatedAt = localTs || Date.now();
+            const { error: upErr } = await sbClient.from('workbench_states').upsert({
+              user_id: sbUser.id,
+              data: state,
+              updated_at: state._updatedAt
+            }, { onConflict: 'user_id' });
+            if (upErr) throw upErr;
+            sbPref.lastSyncAt = Date.now();
+            saveSbPref();
+            setSbUi('ok', `✅ 本地较新，已自动同步至云端 (${fmtSbTime(sbPref.lastSyncAt)})`);
+            if (!silent) showToast('☁️ 本地修改已同步到云端');
+          } else {
+            sbPref.lastSyncAt = Date.now();
+            saveSbPref();
+            setSbUi('ok', `✅ 当前设备与云端已是最新一致 (${fmtSbTime(sbPref.lastSyncAt)})`);
+            if (!silent) showToast('☁️ 云端与本地已是最新一致');
+          }
+        } catch (err) {
+          setSbUi('err', `⚠️ ${err.message || '网络异常或尚未在 Supabase 建表'}`);
+          if (!silent) showToast('⚠️ 云同步失败，请点左下角账号查看详情');
+        } finally {
+          sbBusy = false;
+        }
+      }
+      function scheduleSbAutoPush() {
+        if (!sbUser || !sbPref.autoSync) return;
+        clearTimeout(sbPushTimer);
+        sbPushTimer = setTimeout(() => sbSync('push', true), 2500);
+      }
+
+      document.getElementById('accountSyncBtn').addEventListener('click', () => {
+        document.getElementById('sbAutoSyncChk').checked = sbPref.autoSync !== false;
+        setSbUi(sbUser ? 'ok' : 'idle', sbUser ? `已登录 ${sbUser.email}，上次同步：${sbPref.lastSyncAt ? new Date(sbPref.lastSyncAt).toLocaleString('zh-CN', { hour12: false }) : '尚未同步'}` : '输入邮箱和密码即可登录或注册个人账号。');
+        document.getElementById('sbAuthModal').classList.add('open');
+      });
+      document.getElementById('closeSbModalBtn').addEventListener('click', () => document.getElementById('sbAuthModal').classList.remove('open'));
+      document.getElementById('sbAuthModal').addEventListener('click', e => {
+        if (e.target.id === 'sbAuthModal') document.getElementById('sbAuthModal').classList.remove('open');
+      });
+      document.getElementById('sbLoginBtn').addEventListener('click', async () => {
+        if (!ensureSbClient()) { setSbUi('err', '云同步组件尚未加载，请检查网络连接后刷新页面'); return; }
+        const email = document.getElementById('sbEmailInput').value.trim();
+        const password = document.getElementById('sbPassInput').value;
+        if (!email || password.length < 6) { setSbUi('err', '请输入有效邮箱和至少 6 位密码'); return; }
+        setSbUi('syncing', '正在登录...');
+        const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+        if (error) { setSbUi('err', `登录失败：${error.message}`); return; }
+        sbUser = data.user;
+        setSbUi('ok', '✅ 登录成功，正在同步云端数据...');
+        await sbSync('smart', false);
+      });
+      document.getElementById('sbSignupBtn').addEventListener('click', async () => {
+        if (!ensureSbClient()) { setSbUi('err', '云同步组件尚未加载，请检查网络连接后刷新页面'); return; }
+        const email = document.getElementById('sbEmailInput').value.trim();
+        const password = document.getElementById('sbPassInput').value;
+        if (!email || password.length < 6) { setSbUi('err', '请输入有效邮箱和至少 6 位密码'); return; }
+        setSbUi('syncing', '正在注册账号...');
+        const { data, error } = await sbClient.auth.signUp({ email, password });
+        if (error) { setSbUi('err', `注册失败：${error.message}`); return; }
+        if (data.session && data.user) {
+          sbUser = data.user;
+          setSbUi('ok', '✅ 注册并登录成功，正在初始化云端存档...');
+          await sbSync('smart', false);
+        } else {
+          setSbUi('ok', '📧 注册成功！请去邮箱点击确认链接再登录（或在 Supabase 关闭 Confirm email 即可免验证直接登录）。');
+        }
+      });
+      document.getElementById('sbLogoutBtn').addEventListener('click', async () => {
+        if (sbClient) await sbClient.auth.signOut();
+        sbUser = null;
+        setSbUi('idle', '已退出登录，本地缓存数据仍保留在当前设备。');
+        showToast('已退出账号');
+      });
+      document.getElementById('sbAutoSyncChk').addEventListener('change', e => {
+        sbPref.autoSync = e.target.checked;
+        saveSbPref();
+      });
+      document.getElementById('sbSyncNowBtn').addEventListener('click', () => sbSync('smart', false));
+      document.getElementById('sbForcePushBtn').addEventListener('click', () => sbSync('push', false));
+      document.getElementById('sbForcePullBtn').addEventListener('click', () => sbSync('pull', false));
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && sbUser && sbPref.autoSync) {
+          if (Date.now() - sbLastCheck > 20000) {
+            sbLastCheck = Date.now();
+            sbSync('smart', true);
+          }
+        }
+      });
+
       initAll();
+      window.addEventListener('load', async () => {
+        if (ensureSbClient()) {
+          try {
+            const { data } = await sbClient.auth.getSession();
+            sbUser = data && data.session ? data.session.user : null;
+            setSbUi(sbUser ? 'ok' : 'idle');
+            if (sbUser && sbPref.autoSync) {
+              sbLastCheck = Date.now();
+              sbSync('smart', true);
+            }
+          } catch (e) { setSbUi('idle'); }
+        } else {
+          setSbUi('idle');
+        }
+      });
     })();
   </script>
 </body>
