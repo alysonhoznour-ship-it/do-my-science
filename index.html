@@ -1093,8 +1093,47 @@
       .ios-tabbar { display: flex !important; max-width: 100vw !important; box-sizing: border-box !important; }
       .main { padding: 14px 12px calc(92px + env(safe-area-inset-bottom)) !important; width: 100% !important; overflow-x: hidden !important; }
       .card { padding: 14px 12px !important; }
-      .grid-2, .grid-3, .form-grid, .cal-week-grid, .doc-layout, .eln-layout {
+      .grid-2, .grid-3, .form-grid, .doc-layout, .eln-layout {
         grid-template-columns: 1fr !important;
+      }
+      .cal-week-grid {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scroll-snap-type: x proximity;
+        gap: 8px !important;
+        padding-bottom: 4px;
+      }
+      .cal-day-col {
+        flex: 0 0 66vw !important;
+        max-width: 235px !important;
+        min-height: 160px !important;
+        max-height: 250px !important;
+        overflow-y: auto !important;
+        scroll-snap-align: start;
+      }
+      .cal-month-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        gap: 3px !important;
+        overflow-x: visible !important;
+      }
+      .cal-month-dow { font-size: 11px !important; padding: 2px 0 !important; }
+      .cal-month-cell {
+        min-height: 62px !important;
+        padding: 4px 2px !important;
+        border-radius: 7px !important;
+        gap: 2px !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+      }
+      .cal-month-cell .cal-quick-add-btn { display: none !important; }
+      .cal-month-pill {
+        font-size: 9.5px !important;
+        padding: 1px 3px !important;
+        border-left-width: 2px !important;
+        line-height: 1.25 !important;
       }
       #wbAddProteinForm, #dnaAddBandForm, #flowAddMarkerForm {
         grid-template-columns: 1fr 1fr !important;
@@ -1999,9 +2038,13 @@
         </div>
 
         <div class="card" style="margin-bottom:16px;">
-          <div class="cal-toolbar">
-            <span id="calRangeTitle" style="font-size:14px;color:var(--text);font-weight:700;"></span>
+          <div class="cal-toolbar" style="flex-wrap:wrap;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="calRangeTitle" style="font-size:14px;color:var(--text);font-weight:700;"></span>
+              <input type="month" id="calJumpMonth" title="选择年份与月份" style="width:auto;padding:4px 8px;font-size:13px;" />
+            </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <input type="text" id="calSearchInput" placeholder="搜索日程..." style="width:140px;padding:5px 9px;font-size:13px;" />
               <button type="button" class="btn btn-secondary btn-sm" id="calPrevBtn">‹ 上一段</button>
               <button type="button" class="btn btn-secondary btn-sm" id="calTodayBtn">今天</button>
               <button type="button" class="btn btn-secondary btn-sm" id="calNextBtn">下一段 ›</button>
@@ -2009,6 +2052,7 @@
               <button type="button" class="btn btn-secondary btn-sm" id="calModeMonthBtn">月视图</button>
             </div>
           </div>
+          <div id="calSearchResults" style="display:none;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:6px;max-height:220px;overflow-y:auto;"></div>
           <div id="plannerCalContainer"></div>
         </div>
 
@@ -3515,6 +3559,8 @@
         ensureScheduleDates();
         const container = document.getElementById('plannerCalContainer');
         const rangeTitle = document.getElementById('calRangeTitle');
+        const jumpMonthEl = document.getElementById('calJumpMonth');
+        if (jumpMonthEl && calAnchorIso && calAnchorIso.length >= 7) jumpMonthEl.value = calAnchorIso.slice(0, 7);
         const selectedIso = document.getElementById('plannerDate').value || toIsoDate(new Date());
         const todayIso = toIsoDate(new Date());
         const dowNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -3576,6 +3622,13 @@
             </div>`;
           }).join('')}</div>`;
         }
+      
+        if (calViewMode === 'week' && window.innerWidth <= 860) {
+          const targetCol = container.querySelector('.cal-day-col.is-selected') || container.querySelector('.cal-day-col.is-today');
+          if (targetCol && typeof targetCol.scrollIntoView === 'function') {
+            targetCol.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+          }
+        }
       }
 
       document.getElementById('calPrevBtn').addEventListener('click', () =>{
@@ -3594,6 +3647,45 @@
       });
       document.getElementById('calModeWeekBtn').addEventListener('click', () =>{ calViewMode = 'week'; renderBigCalendar(); });
       document.getElementById('calModeMonthBtn').addEventListener('click', () =>{ calViewMode = 'month'; renderBigCalendar(); });
+      document.getElementById('calJumpMonth').addEventListener('change', e => {
+        const ym = e.target.value;
+        if (!ym) return;
+        calAnchorIso = ym + '-01';
+        document.getElementById('plannerDate').value = calAnchorIso;
+        renderBigCalendar();
+      });
+      function renderCalSearchResults() {
+        const inp = document.getElementById('calSearchInput');
+        const box = document.getElementById('calSearchResults');
+        if (!inp || !box) return;
+        const q = inp.value.trim().toLowerCase();
+        if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
+        ensureScheduleDates();
+        const hits = state.schedule
+          .filter(s => `${s.date || ''} ${s.title || ''} ${s.cat || ''}`.toLowerCase().includes(q))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (a.start || '').localeCompare(b.start || ''));
+        box.style.display = 'block';
+        box.innerHTML = hits.length === 0
+          ? '<div style="font-size:12.5px;color:var(--text-soft);padding:6px 4px;">无匹配日程</div>'
+          : hits.slice(0, 30).map(s => `<div class="snap-item cal-search-hit" data-hsid="${s.id}" data-hdate="${escapeHtml(s.date)}" style="cursor:pointer;margin-bottom:4px;">
+              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                <span style="font-size:11.5px;color:var(--text-soft);margin-right:6px;">${escapeHtml(s.date)} ${escapeHtml(s.start || '')}</span>
+                <strong style="${s.done ? 'text-decoration:line-through;opacity:.6;' : ''}">${escapeHtml(s.title)}</strong>
+              </div>
+              <span class="tag ${catTagClass(s.cat)}" style="flex-shrink:0;">${escapeHtml(s.cat || '实验')}</span>
+            </div>`).join('');
+      }
+      document.getElementById('calSearchInput').addEventListener('input', renderCalSearchResults);
+      document.getElementById('calSearchResults').addEventListener('click', e => {
+        const row = e.target.closest('.cal-search-hit'); if (!row) return;
+        const d = row.dataset.hdate, sid = row.dataset.hsid;
+        if (d) {
+          calAnchorIso = d;
+          document.getElementById('plannerDate').value = d;
+          renderBigCalendar();
+        }
+        if (sid) openScheduleEditModal(sid);
+      });
       document.getElementById('plannerDate').addEventListener('change', () =>{
         calAnchorIso = document.getElementById('plannerDate').value || toIsoDate(new Date());
         renderSchedule();
