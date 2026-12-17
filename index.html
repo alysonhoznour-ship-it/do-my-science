@@ -987,15 +987,22 @@
       right: 0;
       bottom: 0;
       z-index: 9800;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: saturate(180%) blur(24px);
       -webkit-backdrop-filter: saturate(180%) blur(24px);
       border-top: 0.5px solid rgba(0, 0, 0, 0.12);
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      grid-template-columns: repeat(5, 1fr);
-      gap: 2px;
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      flex-direction: row;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      gap: 4px;
     }
+    .ios-tabbar::-webkit-scrollbar { display: none; }
     .ios-tab-btn {
+      flex: 0 0 auto;
+      min-width: 66px;
       border: none;
       background: transparent;
       color: #86868b;
@@ -1004,12 +1011,13 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 4px 2px;
+      padding: 5px 8px;
       border-radius: 10px;
       cursor: pointer;
       position: relative;
       font-size: 10.5px;
       font-weight: 500;
+      white-space: nowrap;
       -webkit-tap-highlight-color: transparent;
       transition: color .15s, transform .1s;
     }
@@ -1076,7 +1084,7 @@
     @media (max-width: 860px) {
       .mobile-nav { display: none !important; }
       .mobile-header { padding: 10px 14px !important; }
-      .ios-tabbar { display: grid !important; }
+      .ios-tabbar { display: flex !important; }
       .main { padding: 14px 12px calc(92px + env(safe-area-inset-bottom)) !important; }
       .floating-timer-dock { bottom: calc(74px + env(safe-area-inset-bottom)) !important; right: 12px !important; width: calc(100vw - 24px) !important; }
       .apple-seg { width: 100%; overflow-x: auto; flex-wrap: nowrap !important; -webkit-overflow-scrolling: touch; }
@@ -2691,7 +2699,7 @@
   <div id="sbAuthModal" class="edit-modal-backdrop">
     <div class="edit-modal-card" style="max-width:420px;">
       <div class="card-header" style="margin-bottom:10px;">
-        <div class="card-title">个人账号与多端云同步</div>
+        <div class="card-title">个人账号与云同步 <span style="font-size:11px;font-weight:500;color:var(--text-soft);margin-left:4px;">v16 直连</span></div>
         <button type="button" class="btn btn-secondary btn-sm" id="closeSbModalBtn">✕</button>
       </div>
       <div style="font-size:12.5px;color:var(--text-soft);line-height:1.55;margin-bottom:12px;background:var(--bg);padding:9px 11px;border-radius:8px;border:1px solid var(--border);">
@@ -2739,7 +2747,8 @@
             <span>每次云端覆盖本地前自动备份，可随时一键回滚</span>
             <button type="button" class="btn btn-secondary btn-sm" id="sbTakeSnapBtn" style="padding:3px 8px;font-size:11.5px;">拍快照</button>
           </div>
-          <div id="sbSnapshotList" style="display:flex;flex-direction:column;gap:5px;"></div>
+          <div style="display:flex;gap:8px;margin:8px 0;"><button type="button" class="btn btn-secondary btn-sm" id="modalExportJsonBtn" style="flex:1;">导出备份 JSON</button><button type="button" class="btn btn-secondary btn-sm" id="modalImportJsonBtn" style="flex:1;">导入备份 JSON</button></div>
+        <div id="sbSnapshotList" style="display:flex;flex-direction:column;gap:5px;"></div>
         </div>
       </details>
     </div>
@@ -3084,26 +3093,26 @@
         document.getElementById('mobileNav').innerHTML = html;
 
         const bar = document.getElementById('iosBottomBar');
-        const moreGrid = document.getElementById('iosMoreGrid');
         if (bar) {
-          const primaryTabs = [
-            { id: 'planner', short: '日历' },
-            { id: 'labdesign', short: '实验设计' },
-            { id: 'calculators', short: '计算器' },
-            { id: 'protocols', short: 'Protocol' }
-          ];
-          const primaryIds = new Set(primaryTabs.map(t =>t.id));
-          const isMoreActive = !primaryIds.has(activeNav);
-          const moreIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>';
-          bar.innerHTML = primaryTabs.map(t =>{
-            const item = NAV_ITEMS.find(x =>x.id === t.id) || { icon: '' };
-            const badge = (t.id === 'planner' && todoCount >0) ? `<span class="ios-tab-badge">${todoCount}</span>` : '';
-            return `<button type="button" class="ios-tab-btn ${activeNav === t.id ? 'active' : ''}" data-nav="${t.id}">${item.icon}<span>${t.short}</span>${badge}</button>`;
-          }).join('') + `<button type="button" class="ios-tab-btn ${isMoreActive ? 'active' : ''}" data-openmore="1">${moreIcon}<span>更多</span></button>`;
-
-          if (moreGrid) {
-            const others = NAV_ITEMS.filter(x =>!primaryIds.has(x.id));
-            moreGrid.innerHTML = others.map(item =>`<button type="button" class="ios-sheet-tile ${activeNav === item.id ? 'active' : ''}" data-nav="${item.id}">${item.icon}<span>${item.label}</span></button>`).join('');
+          const shortMap = {
+            planner: '日历',
+            labdesign: '实验设计',
+            calculators: '计算器',
+            stats: '统计',
+            protocols: 'Protocol',
+            eln: 'ELN',
+            meetings: '组会',
+            literature: '文献',
+            links: '网站'
+          };
+          bar.innerHTML = NAV_ITEMS.map(item => {
+            const label = shortMap[item.id] || item.label;
+            const badge = (item.id === 'planner' && todoCount > 0) ? `<span class="ios-tab-badge">${todoCount}</span>` : '';
+            return `<button type="button" class="ios-tab-btn ${activeNav === item.id ? 'active' : ''}" data-nav="${item.id}">${item.icon}<span>${label}</span>${badge}</button>`;
+          }).join('');
+          const actBtn = bar.querySelector('.ios-tab-btn.active');
+          if (actBtn && typeof actBtn.scrollIntoView === 'function') {
+            actBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
           }
         }
       }
@@ -3336,6 +3345,22 @@
         if (migrated) saveState();
       }
 
+      function openScheduleCreateModal(isoDate) {
+        const d = isoDate || document.getElementById('plannerDate').value || toIsoDate(new Date());
+        document.getElementById('plannerDate').value = d;
+        calAnchorIso = d;
+        document.getElementById('editSchId').value = '__new__';
+        document.getElementById('editSchDate').value = d;
+        document.getElementById('editSchStart').value = '09:00';
+        document.getElementById('editSchEnd').value = '10:00';
+        document.getElementById('editSchCat').value = '分子';
+        document.getElementById('editSchTitle').value = '';
+        document.getElementById('editSchDone').checked = false;
+        const delBtn = document.getElementById('editSchDeleteBtn');
+        if (delBtn) delBtn.style.display = 'none';
+        document.getElementById('scheduleEditModal').classList.add('open');
+        setTimeout(() => { const el = document.getElementById('editSchTitle'); if (el) el.focus(); }, 60);
+      }
       function openScheduleEditModal(sid) {
         const item = state.schedule.find(s =>s.id === sid);
         if (!item) return;
@@ -3346,6 +3371,8 @@
         document.getElementById('editSchCat').value = item.cat || '分子';
         document.getElementById('editSchTitle').value = item.title || '';
         document.getElementById('editSchDone').checked = !!item.done;
+        const delBtn = document.getElementById('editSchDeleteBtn');
+        if (delBtn) delBtn.style.display = '';
         document.getElementById('scheduleEditModal').classList.add('open');
       }
       function closeScheduleEditModal() {
@@ -3367,18 +3394,39 @@
       document.getElementById('scheduleEditForm').addEventListener('submit', e =>{
         e.preventDefault();
         const id = document.getElementById('editSchId').value;
+        const title = document.getElementById('editSchTitle').value.trim();
+        if (id === '__new__') {
+          if (!title) { showToast('请输入任务内容'); return; }
+          const d = document.getElementById('editSchDate').value || toIsoDate(new Date());
+          state.schedule.push({
+            id: 's' + Date.now(),
+            date: d,
+            start: document.getElementById('editSchStart').value || '09:00',
+            end: document.getElementById('editSchEnd').value || '10:00',
+            cat: document.getElementById('editSchCat').value || '分子',
+            title,
+            done: document.getElementById('editSchDone').checked
+          });
+          document.getElementById('plannerDate').value = d;
+          calAnchorIso = d;
+          saveState();
+          closeScheduleEditModal();
+          renderSchedule();
+          showToast(`已添加到 ${d}`);
+          return;
+        }
         const item = state.schedule.find(s =>s.id === id);
         if (!item) return;
         item.date = document.getElementById('editSchDate').value;
         item.start = document.getElementById('editSchStart').value;
         item.end = document.getElementById('editSchEnd').value;
         item.cat = document.getElementById('editSchCat').value;
-        item.title = document.getElementById('editSchTitle').value.trim() || item.title;
+        item.title = title || item.title;
         item.done = document.getElementById('editSchDone').checked;
         saveState();
         closeScheduleEditModal();
         renderSchedule();
-        showToast('已更新任务块时间与日期');
+        showToast('已更新任务');
       });
       document.getElementById('editSchDeleteBtn').addEventListener('click', () =>{
         const id = document.getElementById('editSchId').value;
@@ -3420,7 +3468,7 @@
                 <button type="button" class="cal-quick-add-btn" data-adddate="${d.iso}" title="往 ${d.iso} 添加时间块">+</button>
               </div>
               <div class="cal-day-body">
-                ${items.length === 0 ? '<div style="font-size:11.5px;color:var(--text-soft);opacity:.65;padding:6px 2px;">点右上角 + 添加或拖入</div>' : items.map(s =>`<div class="cal-block ${s.done ? 'done' : ''}" draggable="true" data-sid="${s.id}" data-cat="${escapeHtml(s.cat)}" title="拖动可跨天移动，点击可编辑时间段">
+                ${items.length === 0 ? '' : items.map(s =>`<div class="cal-block ${s.done ? 'done' : ''}" draggable="true" data-sid="${s.id}" data-cat="${escapeHtml(s.cat)}" title="拖动可跨天移动，点击可编辑时间段">
                   <div class="cal-block-time">
                     <span style="display:inline-flex;align-items:center;gap:4px;"><input type="checkbox" class="cal-block-chk" data-chksid="${s.id}" ${s.done ? 'checked' : ''} title="标记完成" />${escapeHtml(s.start)}–${escapeHtml(s.end)}</span>
                     <span class="tag ${catTagClass(s.cat)}" style="padding:0 5px;font-size:10px;">${escapeHtml(s.cat)}</span>
@@ -3521,25 +3569,15 @@
         if (e.target.classList.contains('cal-block-chk')) return;
         const addBtn = e.target.closest('[data-adddate]');
         if (addBtn) {
-          const d = addBtn.dataset.adddate;
-          document.getElementById('plannerDate').value = d;
-          calAnchorIso = d;
-          renderSchedule();
-          const inp = document.getElementById('blockTitle');
-          inp.focus();
-          showToast(`已选中 ${d}，直接输入任务即可添加`);
+          openScheduleCreateModal(addBtn.dataset.adddate);
           return;
         }
         const blk = e.target.closest('[data-sid]');
         if (blk) { openScheduleEditModal(blk.dataset.sid); return; }
-        const pick = e.target.closest('[data-pickdate], [data-caldate]');
-        if (pick) {
-          const d = pick.dataset.pickdate || pick.dataset.caldate;
-          if (d) {
-            document.getElementById('plannerDate').value = d;
-            calAnchorIso = d;
-            renderSchedule();
-          }
+        const cell = e.target.closest('[data-caldate], [data-pickdate]');
+        if (cell) {
+          const d = cell.dataset.caldate || cell.dataset.pickdate;
+          if (d) openScheduleCreateModal(d);
         }
       });
 
@@ -6502,7 +6540,23 @@
       const SB_SESSION_KEY = 'biophd_sb_session_v1';
       function createNativeSbClient(url, key) {
         const readSession = () => {
-          try { return JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch (e) { return null; }
+          try {
+            const s = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null');
+            if (s && s.access_token) return s;
+            // Migrate legacy @supabase/supabase-js localStorage session if present
+            for (let i = 0; i < localStorage.length; i++) {
+              const k = localStorage.key(i);
+              if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+                const leg = JSON.parse(localStorage.getItem(k) || 'null');
+                if (leg && leg.access_token && leg.user) {
+                  const migrated = { access_token: leg.access_token, refresh_token: leg.refresh_token, expires_at: leg.expires_at, user: leg.user };
+                  localStorage.setItem(SB_SESSION_KEY, JSON.stringify(migrated));
+                  return migrated;
+                }
+              }
+            }
+            return null;
+          } catch (e) { return null; }
         };
         const writeSession = s => {
           try {
@@ -6733,7 +6787,7 @@
         if (e.target.id === 'sbAuthModal') document.getElementById('sbAuthModal').classList.remove('open');
       });
       document.getElementById('sbLoginBtn').addEventListener('click', async () =>{
-        if (!ensureSbClient()) { setSbUi('err', '云同步组件尚未加载，请检查网络连接后刷新页面'); return; }
+        ensureSbClient();
         const email = document.getElementById('sbEmailInput').value.trim();
         const password = document.getElementById('sbPassInput').value;
         if (!email || password.length < 6) { setSbUi('err', '请输入有效邮箱和至少 6 位密码'); return; }
@@ -6745,7 +6799,7 @@
         await sbSync('smart', false);
       });
       document.getElementById('sbSignupBtn').addEventListener('click', async () =>{
-        if (!ensureSbClient()) { setSbUi('err', '云同步组件尚未加载，请检查网络连接后刷新页面'); return; }
+        ensureSbClient();
         const email = document.getElementById('sbEmailInput').value.trim();
         const password = document.getElementById('sbPassInput').value;
         if (!email || password.length < 6) { setSbUi('err', '请输入有效邮箱和至少 6 位密码'); return; }
@@ -7880,22 +7934,37 @@
         renderSbSnapshots();
       }
 
+      const modalExpBtn = document.getElementById('modalExportJsonBtn');
+      const modalImpBtn = document.getElementById('modalImportJsonBtn');
+      if (modalExpBtn) modalExpBtn.addEventListener('click', () => document.getElementById('exportBackupBtn').click());
+      if (modalImpBtn) modalImpBtn.addEventListener('click', () => document.getElementById('importBackupBtn').click());
+
       initAll();
-      window.addEventListener('load', async () =>{
-        if (ensureSbClient()) {
-          try {
-            const { data } = await sbClient.auth.getSession();
-            sbUser = data && data.session ? data.session.user : null;
-            setSbUi(sbUser ? 'ok' : 'idle');
-            if (sbUser && sbPref.autoSync) {
+      (async function restoreSbSessionImmediately() {
+        ensureSbClient();
+        try {
+          const cached = JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null');
+          if (cached && cached.user) {
+            sbUser = cached.user;
+            setSbUi('ok');
+          }
+        } catch (e) {}
+        try {
+          const { data } = await sbClient.auth.getSession();
+          if (data && data.session && data.session.user) {
+            sbUser = data.session.user;
+            setSbUi('ok');
+            if (sbPref.autoSync) {
               sbLastCheck = Date.now();
               sbSync('smart', true);
             }
-          } catch (e) { setSbUi('idle'); }
-        } else {
-          setSbUi('idle');
+          } else if (!sbUser) {
+            setSbUi('idle');
+          }
+        } catch (e) {
+          if (!sbUser) setSbUi('idle');
         }
-      });
+      })();
     })();
   </script>
 </body>
