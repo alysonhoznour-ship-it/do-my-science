@@ -1194,6 +1194,8 @@
     .brand-icon { cursor: pointer; overflow: hidden; transition: transform .15s, opacity .15s; }
     .brand-icon:hover { opacity: .88; transform: scale(1.04); }
     .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+    .brand-title, .brand-sub { cursor: pointer; transition: opacity .15s; }
+    .brand-title:hover, .brand-sub:hover { opacity: .72; }
   </style>
 </head>
 <body>
@@ -2861,9 +2863,10 @@
           </div>
           <div style="display:flex;gap:8px;margin:8px 0;"><button type="button" class="btn btn-secondary btn-sm" id="modalExportJsonBtn" style="flex:1;">导出备份 JSON</button><button type="button" class="btn btn-secondary btn-sm" id="modalImportJsonBtn" style="flex:1;">导入备份 JSON</button></div>
         <button type="button" class="btn btn-secondary btn-sm" id="forceReloadAppBtn" style="width:100%;margin-bottom:8px;">刷新到最新版（免重装图标）</button>
-        <div style="display:flex;gap:8px;margin-bottom:8px;">
-          <button type="button" class="btn btn-secondary btn-sm" id="changeBrandAvatarBtn" style="flex:1;">更换左上角头像</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="resetBrandAvatarBtn" style="flex:1;">恢复默认图标</button>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="changeBrandAvatarBtn" style="flex:1;">换头像</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="changeBrandNameBtn" style="flex:1;">改名称</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetBrandAvatarBtn" style="flex:1;">恢复默认</button>
         </div>
         <input type="file" id="brandAvatarInput" accept="image/*" style="display:none;" />
         <div id="sbSnapshotList" style="display:flex;flex-direction:column;gap:5px;"></div>
@@ -6353,12 +6356,27 @@
         const src = state.customAvatar || '';
         document.querySelectorAll('.brand-icon').forEach(el => {
           el.title = '点击更换头像';
-          if (src) {
-            el.innerHTML = `<img src="${src}" alt="头像" />`;
-          } else {
-            el.innerHTML = DEFAULT_BRAND_SVG;
-          }
+          el.innerHTML = src ? `<img src="${src}" alt="头像" />` : DEFAULT_BRAND_SVG;
         });
+        const title = (state.customBrandTitle || '').trim() || 'BioPhD 工作台';
+        document.querySelectorAll('.brand-title').forEach(el => {
+          el.textContent = title;
+          el.title = '点击修改名称';
+        });
+        document.title = title;
+        const sub = state.customBrandSub !== undefined ? state.customBrandSub : '分子生物学 · 免疫学';
+        document.querySelectorAll('.brand-sub').forEach(el => {
+          el.textContent = sub;
+          el.title = '点击修改副标题';
+        });
+      }
+      function promptBrandRename() {
+        const cur = (state.customBrandTitle || '').trim() || 'BioPhD 工作台';
+        const next = prompt('输入自定义工作台名称：', cur);
+        if (next === null) return;
+        state.customBrandTitle = next.trim();
+        saveState(); renderBrandAvatar();
+        showToast('名称已更新并同步');
       }
       function openAvatarPicker() {
         const inp = document.getElementById('brandAvatarInput');
@@ -6368,10 +6386,27 @@
         el.addEventListener('click', e => { e.stopPropagation(); openAvatarPicker(); });
       });
       document.getElementById('changeBrandAvatarBtn').addEventListener('click', openAvatarPicker);
+      document.querySelectorAll('.brand-title').forEach(el => {
+        el.addEventListener('click', e => { e.stopPropagation(); promptBrandRename(); });
+      });
+      document.querySelectorAll('.brand-sub').forEach(el => {
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          const cur = state.customBrandSub !== undefined ? state.customBrandSub : '分子生物学 · 免疫学';
+          const next = prompt('输入自定义副标题（留空则隐藏）：', cur);
+          if (next === null) return;
+          state.customBrandSub = next.trim();
+          saveState(); renderBrandAvatar();
+          showToast('副标题已更新并同步');
+        });
+      });
+      document.getElementById('changeBrandNameBtn').addEventListener('click', promptBrandRename);
       document.getElementById('resetBrandAvatarBtn').addEventListener('click', () => {
         state.customAvatar = '';
+        state.customBrandTitle = '';
+        delete state.customBrandSub;
         saveState(); renderBrandAvatar();
-        showToast('已恢复默认图标');
+        showToast('已恢复默认头像与名称');
       });
       document.getElementById('brandAvatarInput').addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
