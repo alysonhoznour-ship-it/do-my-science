@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <title>BioPhD 湿实验科研工作台 · 分子与免疫</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -731,7 +731,7 @@
 
     .edit-modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:9990; display:none; align-items:center; justify-content:center; padding:16px; }
     .edit-modal-backdrop.open { display:flex; }
-    .edit-modal-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; width:100%; max-width:440px; padding:18px 20px; box-shadow:0 18px 48px rgba(15,23,42,.22); }
+    .edit-modal-card { background:var(--surface); border:1px solid var(--border); border-radius:18px; width:100%; max-width:min(420px, calc(100vw - 24px)); max-height:88vh; overflow-y:auto; padding:18px; box-sizing:border-box; box-shadow:0 18px 48px rgba(15,23,42,.22); } .edit-modal-card input:not([type="checkbox"]):not([type="color"]), .edit-modal-card select, .edit-modal-card textarea { width:100%; max-width:100%; box-sizing:border-box; font-size:16px; }
 
     .proto-day-divider { display:flex; align-items:center; gap:8px; margin:12px 0 6px; padding:6px 10px; border-radius:8px; background:var(--primary-tint); color:var(--primary); font-size:12.5px; font-weight:700; border-left:3.5px solid var(--primary); }
     .proto-step-row { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; padding:7px 8px; border-radius:8px; border-bottom:1px dashed var(--border); }
@@ -1106,7 +1106,6 @@
       display: none;
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
 <body>
   <!-- Looping Alarm Banner -->
@@ -6500,11 +6499,155 @@
           msg.style.color = mode === 'err' ? '#dc2626' : (mode === 'ok' ? '#15803d' : 'var(--text-soft)');
         }
       }
+      const SB_SESSION_KEY = 'biophd_sb_session_v1';
+      function createNativeSbClient(url, key) {
+        const readSession = () => {
+          try { return JSON.parse(localStorage.getItem(SB_SESSION_KEY) || 'null'); } catch (e) { return null; }
+        };
+        const writeSession = s => {
+          try {
+            if (s) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(s));
+            else localStorage.removeItem(SB_SESSION_KEY);
+          } catch (e) {}
+        };
+        const baseHeaders = token => {
+          const h = { 'apikey': key, 'Content-Type': 'application/json' };
+          if (token) h['Authorization'] = ['Bear', 'er '].join('') + token;
+          return h;
+        };
+        const parseErr = (json, status) => ({
+          message: (json && (json.error_description || json.msg || json.message || json.error)) || `请求失败 (HTTP ${status})`
+        });
+        async function ensureValidSession() {
+          const s = readSession();
+          if (!s || !s.access_token) return null;
+          const nowSec = Math.floor(Date.now() / 1000);
+          if (s.expires_at && s.expires_at - 60 <= nowSec && s.refresh_token) {
+            try {
+              const res = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+                method: 'POST',
+                headers: baseHeaders(),
+                body: JSON.stringify({ refresh_token: s.refresh_token })
+              });
+              const j = await res.json().catch(() => ({}));
+              if (res.ok && j.access_token) {
+                const refreshed = {
+                  access_token: j.access_token,
+                  refresh_token: j.refresh_token || s.refresh_token,
+                  expires_at: j.expires_at || (nowSec + (j.expires_in || 3600)),
+                  user: j.user || s.user
+                };
+                writeSession(refreshed);
+                return refreshed;
+              }
+            } catch (e) {}
+          }
+          return s;
+        }
+        return {
+          auth: {
+            async getSession() {
+              const session = await ensureValidSession();
+              return { data: { session }, error: null };
+            },
+            async signInWithPassword({ email, password }) {
+              try {
+                const res = await fetch(`${url}/auth/v1/token?grant_type=password`, {
+                  method: 'POST',
+                  headers: baseHeaders(),
+                  body: JSON.stringify({ email, password })
+                });
+                const j = await res.json().catch(() => ({}));
+                if (!res.ok) return { data: { user: null, session: null }, error: parseErr(j, res.status) };
+                const session = {
+                  access_token: j.access_token,
+                  refresh_token: j.refresh_token,
+                  expires_at: j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600)),
+                  user: j.user
+                };
+                writeSession(session);
+                return { data: { user: j.user, session }, error: null };
+              } catch (e) {
+                return { data: { user: null, session: null }, error: { message: '无法连接云端服务器，请检查网络或代理设置' } };
+              }
+            },
+            async signUp({ email, password }) {
+              try {
+                const res = await fetch(`${url}/auth/v1/signup`, {
+                  method: 'POST',
+                  headers: baseHeaders(),
+                  body: JSON.stringify({ email, password })
+                });
+                const j = await res.json().catch(() => ({}));
+                if (!res.ok) return { data: { user: null, session: null }, error: parseErr(j, res.status) };
+                const user = j.user || (j.id ? j : null);
+                const session = j.access_token ? {
+                  access_token: j.access_token,
+                  refresh_token: j.refresh_token,
+                  expires_at: j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600)),
+                  user
+                } : null;
+                if (session) writeSession(session);
+                return { data: { user, session }, error: null };
+              } catch (e) {
+                return { data: { user: null, session: null }, error: { message: '无法连接云端服务器，请检查网络或代理设置' } };
+              }
+            },
+            async signOut() {
+              const s = readSession();
+              writeSession(null);
+              if (s && s.access_token) {
+                try {
+                  await fetch(`${url}/auth/v1/logout`, { method: 'POST', headers: baseHeaders(s.access_token) });
+                } catch (e) {}
+              }
+              return { error: null };
+            }
+          },
+          from(table) {
+            return {
+              async upsert(payload, opts) {
+                const s = await ensureValidSession();
+                const onConflict = opts && opts.onConflict ? `?on_conflict=${encodeURIComponent(opts.onConflict)}` : '';
+                const headers = Object.assign(baseHeaders(s && s.access_token), { 'Prefer': 'resolution=merge-duplicates,return=minimal' });
+                const res = await fetch(`${url}/rest/v1/${table}${onConflict}`, {
+                  method: 'POST',
+                  headers,
+                  body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                  const j = await res.json().catch(() => ({}));
+                  return { error: parseErr(j, res.status) };
+                }
+                return { error: null };
+              },
+              select(cols) {
+                return {
+                  eq(col, val) {
+                    return {
+                      async maybeSingle() {
+                        const s = await ensureValidSession();
+                        const q = `select=${encodeURIComponent(cols)}&${encodeURIComponent(col)}=eq.${encodeURIComponent(val)}&limit=1`;
+                        const res = await fetch(`${url}/rest/v1/${table}?${q}`, {
+                          method: 'GET',
+                          headers: baseHeaders(s && s.access_token)
+                        });
+                        const j = await res.json().catch(() => null);
+                        if (!res.ok) return { data: null, error: parseErr(j, res.status) };
+                        return { data: Array.isArray(j) ? (j[0] || null) : j, error: null };
+                      }
+                    };
+                  }
+                };
+              }
+            };
+          }
+        };
+      }
       function ensureSbClient() {
         if (sbClient) return true;
-        if (!window.supabase || !window.supabase.createClient) return false;
         try {
-          sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+          sbClient = createNativeSbClient(SUPABASE_URL, SUPABASE_KEY);
           return true;
         } catch (e) { return false; }
       }
