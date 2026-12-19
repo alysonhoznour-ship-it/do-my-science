@@ -720,6 +720,11 @@
     .cal-block[data-cat="组会"] { border-left-color:#db2777; }
     .cal-block-time { font-size:11px; color:var(--text-soft); font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:4px; }
     .cal-block-title { margin-top:2px; font-weight:500; word-break:break-word; }
+    .cal-proto-link { display:inline-flex; align-items:center; gap:3px; margin-top:4px; max-width:100%; padding:2px 7px; border-radius:99px; border:1px solid rgba(0,122,255,0.22); background:rgba(0,122,255,0.08); color:var(--primary); font-size:11px; font-weight:600; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.35; }
+    .cal-proto-link:hover { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .proto-jump-highlight { border-color:var(--primary) !important; box-shadow:0 0 0 3px rgba(0,122,255,0.25) !important; transition:box-shadow .25s ease, border-color .25s ease; }
+    .edit-modal-card .field { min-width:0; }
+    .edit-modal-card input[type="date"], .edit-modal-card input[type="time"] { -webkit-appearance:none; appearance:none; min-width:0; width:100%; max-width:100%; display:block; min-height:40px; padding:8px 10px; box-sizing:border-box; background:var(--surface); }
     .cal-month-grid { display:grid; grid-template-columns:repeat(7, minmax(90px, 1fr)); gap:6px; overflow-x:auto; }
     .cal-month-dow { text-align:center; font-size:11.5px; font-weight:700; color:var(--text-soft); padding:4px 0; }
     .cal-month-cell { background:var(--bg); border:1px solid var(--border); border-radius:8px; min-height:86px; padding:6px; display:flex; flex-direction:column; gap:4px; cursor:pointer; }
@@ -2188,7 +2193,7 @@
           </form>
         </div>
 
-        <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">
+        <div id="protoFilterRow" style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap;align-items:center;">
           <div class="subtabs" id="protoFilterTabs" style="margin-bottom:0;">
             <button class="subtab-btn active" data-cat="全部" type="button">全部</button>
             <button class="subtab-btn" data-cat="分子" type="button">分子</button>
@@ -2265,7 +2270,7 @@
         <!-- Reagent Recipes Workspace -->
         <div id="reagentWorkspace" style="display:none;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <div class="apple-seg" id="reagentCatSeg">
+            <div class="apple-seg" id="reagentCatSeg" style="max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;">
               <button type="button" class="apple-seg-btn active" data-rcat="全部">全部</button>
               <button type="button" class="apple-seg-btn" data-rcat="蛋白/WB">蛋白/WB</button>
               <button type="button" class="apple-seg-btn" data-rcat="核酸/分子">核酸/分子</button>
@@ -2762,14 +2767,19 @@
       </div>
       <form id="scheduleEditForm" style="display:flex;flex-direction:column;gap:10px;">
         <input type="hidden" id="editSchId" />
-        <div style="display:flex;gap:6px;align-items:center;">
-          <div class="field" style="flex:1;margin:0;"><label>实验日期</label><input type="date" id="editSchDate" required /></div>
-          <button type="button" class="btn btn-secondary btn-sm" id="editSchPrevDay" style="margin-top:18px;" title="前移一天">-1天</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="editSchNextDay" style="margin-top:18px;" title="顺延一天">+1天</button>
+        <div class="field" style="margin:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <label style="margin:0;">实验日期</label>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button type="button" class="btn btn-secondary btn-sm" id="editSchPrevDay" style="padding:3px 9px;font-size:12px;" title="前移一天">-1天</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="editSchNextDay" style="padding:3px 9px;font-size:12px;" title="顺延一天">+1天</button>
+            </div>
+          </div>
+          <input type="date" id="editSchDate" required />
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="field" style="margin:0;"><label>开始时间</label><input type="time" id="editSchStart" required /></div>
-          <div class="field" style="margin:0;"><label>结束时间</label><input type="time" id="editSchEnd" required /></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;">
+          <div class="field" style="margin:0;min-width:0;overflow:hidden;"><label>开始时间</label><input type="time" id="editSchStart" required /></div>
+          <div class="field" style="margin:0;min-width:0;overflow:hidden;"><label>结束时间</label><input type="time" id="editSchEnd" required /></div>
         </div>
         <div class="field" id="editSchSpanRow" style="margin:0;display:none;">
           <label>连续排期</label>
@@ -2796,6 +2806,15 @@
         <div class="field" style="margin:0;">
           <label>任务内容</label>
           <input type="text" id="editSchTitle" required />
+        </div>
+        <div class="field" style="margin:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <label style="margin:0;">关联 Protocol（选填）</label>
+            <button type="button" class="btn btn-secondary btn-sm" id="editSchOpenProtoBtn" style="display:none;padding:2px 8px;font-size:11.5px;">打开 ↗</button>
+          </div>
+          <select id="editSchProtoId">
+            <option value="">不关联</option>
+          </select>
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
           <input type="checkbox" id="editSchDone" style="width:16px;height:16px;accent-color:var(--primary);" />标记为已完成
@@ -3466,6 +3485,44 @@
         if (migrated) saveState();
       }
 
+      function getLinkedProto(protoId) {
+        if (!protoId) return null;
+        return (state.protocols || []).find(p => p.id === protoId) || null;
+      }
+      function populateScheduleProtoSelect(selectedId) {
+        const sel = document.getElementById('editSchProtoId');
+        const openBtn = document.getElementById('editSchOpenProtoBtn');
+        if (!sel) return;
+        const list = state.protocols || [];
+        sel.innerHTML = '<option value="">不关联</option>' + list.map(p =>
+          `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.cat || '通用')}] ${escapeHtml(p.title)}</option>`
+        ).join('');
+        sel.value = (selectedId && list.some(p => p.id === selectedId)) ? selectedId : '';
+        if (openBtn) openBtn.style.display = sel.value ? '' : 'none';
+      }
+      function jumpToProtocolById(pid) {
+        const p = getLinkedProto(pid);
+        if (!p) { showToast('未找到关联的 Protocol'); return; }
+        closeScheduleEditModal();
+        switchView('protocols');
+        activeProtoMode = 'steps';
+        activeProtoCat = '全部';
+        activeProtoSubcat = '全部';
+        const searchInp = document.getElementById('protoSearch');
+        if (searchInp) searchInp.value = '';
+        document.querySelectorAll('#protoModeTabs .subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.pmode === 'steps'));
+        document.querySelectorAll('#protoFilterTabs .subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === '全部'));
+        renderProtocolsAndPrinciples();
+        setTimeout(() => {
+          const card = document.querySelector(`#protoGrid [data-pid="${pid}"]`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('proto-jump-highlight');
+            setTimeout(() => card.classList.remove('proto-jump-highlight'), 2200);
+          }
+        }, 60);
+      }
+
       function openScheduleCreateModal(isoDate) {
         const d = isoDate || document.getElementById('plannerDate').value || toIsoDate(new Date());
         document.getElementById('plannerDate').value = d;
@@ -3477,6 +3534,7 @@
         document.getElementById('editSchCat').value = '分子';
         document.getElementById('editSchTitle').value = '';
         document.getElementById('editSchDone').checked = false;
+        populateScheduleProtoSelect('');
         const tEl = document.getElementById('schModalTitle'); if (tEl) tEl.textContent = '新建日程';
         const spRow = document.getElementById('editSchSpanRow'); if (spRow) spRow.style.display = '';
         const spSel = document.getElementById('editSchSpanDays'); if (spSel) spSel.value = '1';
@@ -3495,6 +3553,7 @@
         document.getElementById('editSchCat').value = item.cat || '分子';
         document.getElementById('editSchTitle').value = item.title || '';
         document.getElementById('editSchDone').checked = !!item.done;
+        populateScheduleProtoSelect(item.protoId || '');
         const tEl = document.getElementById('schModalTitle'); if (tEl) tEl.textContent = '编辑日程';
         const spRow = document.getElementById('editSchSpanRow'); if (spRow) spRow.style.display = 'none';
         const delBtn = document.getElementById('editSchDeleteBtn');
@@ -3517,6 +3576,16 @@
         const inp = document.getElementById('editSchDate');
         inp.value = addDaysIso(inp.value, 1);
       });
+      const editSchProtoSel = document.getElementById('editSchProtoId');
+      const editSchOpenProtoBtn = document.getElementById('editSchOpenProtoBtn');
+      if (editSchProtoSel && editSchOpenProtoBtn) {
+        editSchProtoSel.addEventListener('change', () => {
+          editSchOpenProtoBtn.style.display = editSchProtoSel.value ? '' : 'none';
+        });
+        editSchOpenProtoBtn.addEventListener('click', () => {
+          if (editSchProtoSel.value) jumpToProtocolById(editSchProtoSel.value);
+        });
+      }
       document.getElementById('scheduleEditForm').addEventListener('submit', e =>{
         e.preventDefault();
         const id = document.getElementById('editSchId').value;
@@ -3535,6 +3604,7 @@
               end: document.getElementById('editSchEnd').value || '10:00',
               cat: document.getElementById('editSchCat').value || '分子',
               title: span > 1 ? `${title} (Day ${i + 1}/${span})` : title,
+              protoId: (document.getElementById('editSchProtoId') || {}).value || '',
               done: document.getElementById('editSchDone').checked
             });
           }
@@ -3553,6 +3623,7 @@
         item.end = document.getElementById('editSchEnd').value;
         item.cat = document.getElementById('editSchCat').value;
         item.title = title || item.title;
+        item.protoId = (document.getElementById('editSchProtoId') || {}).value || '';
         item.done = document.getElementById('editSchDone').checked;
         saveState();
         closeScheduleEditModal();
@@ -3607,6 +3678,7 @@
                     <span class="tag ${catTagClass(s.cat)}" style="padding:0 5px;font-size:10px;">${escapeHtml(s.cat)}</span>
                   </div>
                   <div class="cal-block-title">${escapeHtml(s.title)}</div>
+                  ${(() => { const lp = getLinkedProto(s.protoId); return lp ? `<button type="button" class="cal-proto-link" data-jumpproto="${escapeHtml(lp.id)}" title="跳转到 Protocol：${escapeHtml(lp.title)}">↗ ${escapeHtml(lp.title)}</button>` : ''; })()}
                 </div>`).join('')}
               </div>
             </div>`;
@@ -3746,6 +3818,8 @@
       });
       calEl.addEventListener('click', e =>{
         if (e.target.classList.contains('cal-block-chk')) return;
+        const jp = e.target.closest('[data-jumpproto]');
+        if (jp) { e.stopPropagation(); jumpToProtocolById(jp.dataset.jumpproto); return; }
         const addBtn = e.target.closest('[data-adddate]');
         if (addBtn) {
           openScheduleCreateModal(addBtn.dataset.adddate);
@@ -4541,15 +4615,20 @@
       }
 
       function renderProtocolsAndPrinciples() {
-        renderProtoSubcatBar();
+        const isRecipes = activeProtoMode === 'recipes';
+        const fRow = document.getElementById('protoFilterRow');
+        const subBar = document.getElementById('protoSubcatBar');
+        if (fRow) fRow.style.display = isRecipes ? 'none' : 'flex';
+        if (subBar) subBar.style.display = isRecipes ? 'none' : '';
+        if (!isRecipes) renderProtoSubcatBar();
         const q = document.getElementById('protoSearch').value.trim().toLowerCase();
         const pGrid = document.getElementById('protoGrid');
         const prWs = document.getElementById('principleWorkspace');
         const rgWs = document.getElementById('reagentWorkspace');
         pGrid.style.display = activeProtoMode === 'steps' ? 'grid' : 'none';
         prWs.style.display = activeProtoMode === 'principles' ? 'grid' : 'none';
-        if (rgWs) rgWs.style.display = activeProtoMode === 'recipes' ? 'block' : 'none';
-        if (activeProtoMode === 'recipes' && typeof renderReagentRecipes === 'function') renderReagentRecipes();
+        if (rgWs) rgWs.style.display = isRecipes ? 'block' : 'none';
+        if (isRecipes && typeof renderReagentRecipes === 'function') renderReagentRecipes();
 
         const pList = state.protocols.filter(p =>
           (activeProtoCat === '全部' || p.cat === activeProtoCat) &&
@@ -7018,213 +7097,7 @@
             state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), row.data);
             state._updatedAt = cloudTs || Date.now();
             saveState(true);
-            // --- REAGENT RECIPES MODULE (PROTOCOL -> 试剂配制) ---
-      const DEFAULT_REAGENT_RECIPES = [
-        { id: 'rg1', name: '10× PBS 缓冲液', cat: '蛋白/WB', baseVol: 1000, unit: 'mL', storage: '室温', note: 'ddH2O 溶解后调 pH 至 7.4，定容', items: [
-          { name: 'NaCl', amount: 80, unit: 'g' },
-          { name: 'KCl', amount: 2, unit: 'g' },
-          { name: 'Na2HPO4·12H2O', amount: 35.8, unit: 'g' },
-          { name: 'KH2PO4', amount: 2.4, unit: 'g' }
-        ]},
-        { id: 'rg2', name: '1× TBST 洗膜液', cat: '蛋白/WB', baseVol: 1000, unit: 'mL', storage: '室温', note: 'ddH2O 定容，Tween-20 黏稠需慢吸', items: [
-          { name: '10× TBS', amount: 100, unit: 'mL' },
-          { name: 'Tween-20', amount: 1, unit: 'mL' },
-          { name: 'ddH2O', amount: 899, unit: 'mL' }
-        ]},
-        { id: 'rg3', name: '10× SDS-PAGE 电泳液', cat: '蛋白/WB', baseVol: 1000, unit: 'mL', storage: '室温', note: '用前稀释为 1×，无需调 pH', items: [
-          { name: 'Tris', amount: 30.3, unit: 'g' },
-          { name: 'Glycine', amount: 144, unit: 'g' },
-          { name: 'SDS', amount: 10, unit: 'g' }
-        ]},
-        { id: 'rg4', name: '1× WB 转膜液 (湿转)', cat: '蛋白/WB', baseVol: 1000, unit: 'mL', storage: '4°C 预冷', note: 'ddH2O 溶解后加甲醇定容，转膜前冰浴预冷', items: [
-          { name: 'Tris', amount: 3.03, unit: 'g' },
-          { name: 'Glycine', amount: 14.4, unit: 'g' },
-          { name: '甲醇 (Methanol)', amount: 200, unit: 'mL' }
-        ]},
-        { id: 'rg5', name: '5% 脱脂牛奶 / BSA 封闭液', cat: '蛋白/WB', baseVol: 50, unit: 'mL', storage: '4°C 短期', note: '磷酸化抗体建议用 5% BSA', items: [
-          { name: '脱脂奶粉 / BSA', amount: 2.5, unit: 'g' },
-          { name: '1× TBST', amount: 50, unit: 'mL' }
-        ]},
-        { id: 'rg6', name: 'RIPA 裂解液工作液', cat: '蛋白/WB', baseVol: 10, unit: 'mL', storage: '冰上现配', note: '蛋白酶与磷酸酶抑制剂现用现加', items: [
-          { name: 'RIPA 基础裂解液', amount: 9.8, unit: 'mL' },
-          { name: '100× 蛋白酶抑制剂', amount: 0.1, unit: 'mL' },
-          { name: '100× 磷酸酶抑制剂', amount: 0.1, unit: 'mL' }
-        ]},
-        { id: 'rg7', name: '50× TAE 核酸电泳液', cat: '核酸/分子', baseVol: 1000, unit: 'mL', storage: '室温', note: 'ddH2O 定容，跑胶时稀释至 1×', items: [
-          { name: 'Tris', amount: 242, unit: 'g' },
-          { name: '冰醋酸', amount: 57.1, unit: 'mL' },
-          { name: '0.5 M EDTA (pH 8.0)', amount: 100, unit: 'mL' }
-        ]},
-        { id: 'rg8', name: 'LB 液体培养基', cat: '核酸/分子', baseVol: 1000, unit: 'mL', storage: '4°C', note: '121°C 高压灭菌 20 min；固体板另加 15 g/L 琼脂粉', items: [
-          { name: '胰蛋白胨 (Tryptone)', amount: 10, unit: 'g' },
-          { name: '酵母提取物 (Yeast Extract)', amount: 5, unit: 'g' },
-          { name: 'NaCl', amount: 10, unit: 'g' }
-        ]},
-        { id: 'rg9', name: 'FACS Staining Buffer', cat: '流式/免疫', baseVol: 500, unit: 'mL', storage: '4°C 过滤', note: '2% FBS + 2 mM EDTA，0.22 µm 滤膜过滤', items: [
-          { name: '1× PBS', amount: 488, unit: 'mL' },
-          { name: 'FBS', amount: 10, unit: 'mL' },
-          { name: '0.5 M EDTA', amount: 2, unit: 'mL' }
-        ]},
-        { id: 'rg10', name: '1× ACK 红细胞裂解液', cat: '流式/免疫', baseVol: 1000, unit: 'mL', storage: '4°C 过滤', note: '调 pH 7.2–7.4，0.22 µm 过滤除菌', items: [
-          { name: 'NH4Cl', amount: 8.29, unit: 'g' },
-          { name: 'KHCO3', amount: 1.0, unit: 'g' },
-          { name: 'Na2EDTA', amount: 0.037, unit: 'g' }
-        ]},
-        { id: 'rg11', name: '4% PFA 固定液', cat: '流式/免疫', baseVol: 100, unit: 'mL', storage: '4°C 避光', note: '通风橱内 60°C 加热搅拌溶解，调 pH 7.4', items: [
-          { name: '多聚甲醛 (PFA)', amount: 4, unit: 'g' },
-          { name: '1× PBS', amount: 100, unit: 'mL' }
-        ]},
-        { id: 'rg12', name: '细胞冻存液 (90% FBS + 10% DMSO)', cat: '细胞培养', baseVol: 10, unit: 'mL', storage: '4°C 预冷', note: '现配现用，加入 DMSO 后轻轻混匀', items: [
-          { name: 'FBS', amount: 9, unit: 'mL' },
-          { name: 'DMSO', amount: 1, unit: 'mL' }
-        ]}
-      ];
-      let activeReagentCat = '全部';
-      const reagentTargetVols = {};
-
-      function ensureReagentRecipes() {
-        if (!Array.isArray(state.reagentRecipes) || state.reagentRecipes.length === 0) {
-          state.reagentRecipes = JSON.parse(JSON.stringify(DEFAULT_REAGENT_RECIPES));
-        }
-      }
-      function fmtReagentAmt(val) {
-        if (typeof val !== 'number' || !isFinite(val)) return String(val || '');
-        if (val >= 100) return String(Math.round(val * 10) / 10);
-        if (val >= 1) return String(Math.round(val * 100) / 100);
-        return String(Math.round(val * 1000) / 1000);
-      }
-      function renderReagentRecipes() {
-        ensureReagentRecipes();
-        const grid = document.getElementById('reagentGrid');
-        if (!grid) return;
-        const q = (document.getElementById('reagentSearchInput').value || '').trim().toLowerCase();
-        const list = state.reagentRecipes.filter(r => {
-          if (activeReagentCat !== '全部' && r.cat !== activeReagentCat) return false;
-          if (!q) return true;
-          return (r.name + ' ' + r.cat + ' ' + (r.note || '') + ' ' + r.items.map(i => i.name).join(' ')).toLowerCase().includes(q);
-        });
-        grid.innerHTML = list.length === 0
-          ? '<div style="font-size:13px;color:var(--text-soft);padding:12px 0;">暂无匹配配方，可点击右上角新增。</div>'
-          : list.map(r => {
-              const targetVol = reagentTargetVols[r.id] !== undefined ? reagentTargetVols[r.id] : r.baseVol;
-              const ratio = r.baseVol > 0 ? (targetVol / r.baseVol) : 1;
-              const rows = r.items.map(it => {
-                const scaled = typeof it.amount === 'number' ? `${fmtReagentAmt(it.amount * ratio)} ${escapeHtml(it.unit || '')}` : `${escapeHtml(it.amount)} ${escapeHtml(it.unit || '')}`;
-                return `<div class="snap-item" style="padding:5px 8px;"><span>${escapeHtml(it.name)}</span><strong>${scaled}</strong></div>`;
-              }).join('');
-              return `<div class="card" data-rgid="${r.id}" style="margin-bottom:0;">
-                <div class="card-header" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                  <div>
-                    <div class="card-title" style="font-size:14.5px;">${escapeHtml(r.name)}</div>
-                    <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">
-                      <span class="tag tag-mol">${escapeHtml(r.cat)}</span>
-                      ${r.storage ? `<span class="tag" style="background:var(--bg);color:var(--text-soft);">${escapeHtml(r.storage)}</span>` : ''}
-                    </div>
-                  </div>
-                  <div style="display:flex;gap:4px;">
-                    <button type="button" class="btn btn-secondary btn-sm rg-copy">复制</button>
-                    <button type="button" class="btn btn-danger btn-sm rg-del">删</button>
-                  </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:6px 8px;background:var(--bg);border-radius:10px;">
-                  <span style="font-size:12px;color:var(--text-soft);">配制体积</span>
-                  <input type="number" class="rg-vol-inp" value="${targetVol}" min="0.1" step="any" style="width:76px;padding:4px 6px;font-size:13px;" />
-                  <span style="font-size:12px;color:var(--text-soft);">${escapeHtml(r.unit || 'mL')}</span>
-                  <div style="margin-left:auto;display:flex;gap:4px;">
-                    <button type="button" class="btn-xs rg-scale" data-mult="0.5">×0.5</button>
-                    <button type="button" class="btn-xs rg-scale" data-mult="1">×1</button>
-                    <button type="button" class="btn-xs rg-scale" data-mult="2">×2</button>
-                  </div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;">${rows}</div>
-                ${r.note ? `<div style="font-size:12px;color:var(--text-soft);margin-top:8px;">${escapeHtml(r.note)}</div>` : ''}
-              </div>`;
-            }).join('');
-      }
-      document.getElementById('reagentCatSeg').addEventListener('click', e => {
-        const b = e.target.closest('[data-rcat]'); if (!b) return;
-        activeReagentCat = b.dataset.rcat;
-        document.querySelectorAll('#reagentCatSeg [data-rcat]').forEach(x => x.classList.toggle('active', x === b));
-        renderReagentRecipes();
-      });
-      document.getElementById('reagentSearchInput').addEventListener('input', renderReagentRecipes);
-      document.getElementById('toggleNewReagentBtn').addEventListener('click', () => {
-        const c = document.getElementById('newReagentCard');
-        c.style.display = c.style.display === 'none' ? 'block' : 'none';
-      });
-      document.getElementById('cancelNewReagentBtn').addEventListener('click', () => {
-        document.getElementById('newReagentCard').style.display = 'none';
-      });
-      document.getElementById('newReagentForm').addEventListener('submit', e => {
-        e.preventDefault();
-        ensureReagentRecipes();
-        const rawLines = document.getElementById('rgItemsInput').value.split('\n').map(s => s.trim()).filter(Boolean);
-        const items = rawLines.map(line => {
-          const parts = line.split(/[|｜]/).map(s => s.trim());
-          const num = parseFloat(parts[1]);
-          return { name: parts[0] || line, amount: isFinite(num) ? num : (parts[1] || ''), unit: parts[2] || '' };
-        });
-        state.reagentRecipes.unshift({
-          id: 'rg' + Date.now(),
-          name: document.getElementById('rgNameInput').value.trim(),
-          cat: document.getElementById('rgCatInput').value,
-          baseVol: Math.max(0.1, parseFloat(document.getElementById('rgBaseVolInput').value) || 100),
-          unit: document.getElementById('rgUnitInput').value,
-          storage: document.getElementById('rgStorageInput').value.trim(),
-          note: document.getElementById('rgNoteInput').value.trim(),
-          items
-        });
-        document.getElementById('newReagentForm').reset();
-        document.getElementById('rgBaseVolInput').value = 1000;
-        document.getElementById('newReagentCard').style.display = 'none';
-        saveState(); renderReagentRecipes();
-        showToast('已保存新试剂配方');
-      });
-      document.getElementById('reagentGrid').addEventListener('input', e => {
-        if (!e.target.classList.contains('rg-vol-inp')) return;
-        const card = e.target.closest('[data-rgid]'); if (!card) return;
-        const val = parseFloat(e.target.value);
-        if (isFinite(val) && val > 0) {
-          reagentTargetVols[card.dataset.rgid] = val;
-          const r = state.reagentRecipes.find(x => x.id === card.dataset.rgid);
-          if (r) {
-            const ratio = r.baseVol > 0 ? (val / r.baseVol) : 1;
-            const rows = card.querySelectorAll('.snap-item strong');
-            r.items.forEach((it, idx) => {
-              if (rows[idx]) rows[idx].textContent = typeof it.amount === 'number' ? `${fmtReagentAmt(it.amount * ratio)} ${it.unit || ''}` : `${it.amount} ${it.unit || ''}`;
-            });
-          }
-        }
-      });
-      document.getElementById('reagentGrid').addEventListener('click', e => {
-        const card = e.target.closest('[data-rgid]'); if (!card) return;
-        const r = state.reagentRecipes.find(x => x.id === card.dataset.rgid); if (!r) return;
-        const scaleBtn = e.target.closest('.rg-scale');
-        if (scaleBtn) {
-          reagentTargetVols[r.id] = r.baseVol * parseFloat(scaleBtn.dataset.mult);
-          renderReagentRecipes();
-          return;
-        }
-        if (e.target.closest('.rg-del')) {
-          state.reagentRecipes = state.reagentRecipes.filter(x => x.id !== r.id);
-          saveState(); renderReagentRecipes();
-          showToast('已删除配方');
-          return;
-        }
-        if (e.target.closest('.rg-copy')) {
-          const targetVol = reagentTargetVols[r.id] !== undefined ? reagentTargetVols[r.id] : r.baseVol;
-          const ratio = r.baseVol > 0 ? (targetVol / r.baseVol) : 1;
-          const lines = [`### ${r.name}（配制 ${targetVol} ${r.unit}）`];
-          r.items.forEach(it => {
-            const scaled = typeof it.amount === 'number' ? `${fmtReagentAmt(it.amount * ratio)} ${it.unit || ''}` : `${it.amount} ${it.unit || ''}`;
-            lines.push(`- ${it.name}：${scaled}`);
-          });
-          if (r.note) lines.push(`- 备注：${r.note}`);
-          copyText(lines.join('\n'), '已复制试剂配方');
-        }
-      });
-
-      initAll();
+            initAll();
             sbPref.lastSyncAt = Date.now();
             saveSbPref();
             setSbUi('ok', `已从云端拉取最新数据 (${fmtSbTime(sbPref.lastSyncAt)})`);
@@ -8429,6 +8302,212 @@
         if (typeof flushPendingCloudPush === 'function') flushPendingCloudPush();
         const sep = location.pathname.includes('?') ? '&' : '?';
         location.replace(location.pathname + sep + 'v=' + Date.now());
+      });
+
+      // --- REAGENT RECIPES MODULE (PROTOCOL -> 试剂配制) ---
+      const DEFAULT_REAGENT_RECIPES = [
+        { id: 'rg1', name: '10× PBS 缓冲液', cat: '蛋白/WB', baseVol: 1000, unit: 'mL', storage: '室温', note: 'ddH2O 溶解后调 pH 至 7.4，定容', items: [
+          { name: 'NaCl', amount: 80, unit: 'g' },
+          { name: 'KCl', amount: 2, unit: 'g' },
+          { name: 'Na2HPO4·12H2O', amount: 35.8, unit: 'g' },
+          { name: 'KH2PO4', amount: 2.4, unit: 'g' }
+        ]},
+        { id: 'rg2', name: '1× TBST 洗膜液', cat: '蛋白/WB', baseVol: 1000, unit: 'mL', storage: '室温', note: 'ddH2O 定容，Tween-20 黏稠需慢吸', items: [
+          { name: '10× TBS', amount: 100, unit: 'mL' },
+          { name: 'Tween-20', amount: 1, unit: 'mL' },
+          { name: 'ddH2O', amount: 899, unit: 'mL' }
+        ]},
+        { id: 'rg3', name: '10× SDS-PAGE 电泳液', cat: '蛋白/WB', baseVol: 1000, unit: 'mL', storage: '室温', note: '用前稀释为 1×，无需调 pH', items: [
+          { name: 'Tris', amount: 30.3, unit: 'g' },
+          { name: 'Glycine', amount: 144, unit: 'g' },
+          { name: 'SDS', amount: 10, unit: 'g' }
+        ]},
+        { id: 'rg4', name: '1× WB 转膜液 (湿转)', cat: '蛋白/WB', baseVol: 1000, unit: 'mL', storage: '4°C 预冷', note: 'ddH2O 溶解后加甲醇定容，转膜前冰浴预冷', items: [
+          { name: 'Tris', amount: 3.03, unit: 'g' },
+          { name: 'Glycine', amount: 14.4, unit: 'g' },
+          { name: '甲醇 (Methanol)', amount: 200, unit: 'mL' }
+        ]},
+        { id: 'rg5', name: '5% 脱脂牛奶 / BSA 封闭液', cat: '蛋白/WB', baseVol: 50, unit: 'mL', storage: '4°C 短期', note: '磷酸化抗体建议用 5% BSA', items: [
+          { name: '脱脂奶粉 / BSA', amount: 2.5, unit: 'g' },
+          { name: '1× TBST', amount: 50, unit: 'mL' }
+        ]},
+        { id: 'rg6', name: 'RIPA 裂解液工作液', cat: '蛋白/WB', baseVol: 10, unit: 'mL', storage: '冰上现配', note: '蛋白酶与磷酸酶抑制剂现用现加', items: [
+          { name: 'RIPA 基础裂解液', amount: 9.8, unit: 'mL' },
+          { name: '100× 蛋白酶抑制剂', amount: 0.1, unit: 'mL' },
+          { name: '100× 磷酸酶抑制剂', amount: 0.1, unit: 'mL' }
+        ]},
+        { id: 'rg7', name: '50× TAE 核酸电泳液', cat: '核酸/分子', baseVol: 1000, unit: 'mL', storage: '室温', note: 'ddH2O 定容，跑胶时稀释至 1×', items: [
+          { name: 'Tris', amount: 242, unit: 'g' },
+          { name: '冰醋酸', amount: 57.1, unit: 'mL' },
+          { name: '0.5 M EDTA (pH 8.0)', amount: 100, unit: 'mL' }
+        ]},
+        { id: 'rg8', name: 'LB 液体培养基', cat: '核酸/分子', baseVol: 1000, unit: 'mL', storage: '4°C', note: '121°C 高压灭菌 20 min；固体板另加 15 g/L 琼脂粉', items: [
+          { name: '胰蛋白胨 (Tryptone)', amount: 10, unit: 'g' },
+          { name: '酵母提取物 (Yeast Extract)', amount: 5, unit: 'g' },
+          { name: 'NaCl', amount: 10, unit: 'g' }
+        ]},
+        { id: 'rg9', name: 'FACS Staining Buffer', cat: '流式/免疫', baseVol: 500, unit: 'mL', storage: '4°C 过滤', note: '2% FBS + 2 mM EDTA，0.22 µm 滤膜过滤', items: [
+          { name: '1× PBS', amount: 488, unit: 'mL' },
+          { name: 'FBS', amount: 10, unit: 'mL' },
+          { name: '0.5 M EDTA', amount: 2, unit: 'mL' }
+        ]},
+        { id: 'rg10', name: '1× ACK 红细胞裂解液', cat: '流式/免疫', baseVol: 1000, unit: 'mL', storage: '4°C 过滤', note: '调 pH 7.2–7.4，0.22 µm 过滤除菌', items: [
+          { name: 'NH4Cl', amount: 8.29, unit: 'g' },
+          { name: 'KHCO3', amount: 1.0, unit: 'g' },
+          { name: 'Na2EDTA', amount: 0.037, unit: 'g' }
+        ]},
+        { id: 'rg11', name: '4% PFA 固定液', cat: '流式/免疫', baseVol: 100, unit: 'mL', storage: '4°C 避光', note: '通风橱内 60°C 加热搅拌溶解，调 pH 7.4', items: [
+          { name: '多聚甲醛 (PFA)', amount: 4, unit: 'g' },
+          { name: '1× PBS', amount: 100, unit: 'mL' }
+        ]},
+        { id: 'rg12', name: '细胞冻存液 (90% FBS + 10% DMSO)', cat: '细胞培养', baseVol: 10, unit: 'mL', storage: '4°C 预冷', note: '现配现用，加入 DMSO 后轻轻混匀', items: [
+          { name: 'FBS', amount: 9, unit: 'mL' },
+          { name: 'DMSO', amount: 1, unit: 'mL' }
+        ]}
+      ];
+      let activeReagentCat = '全部';
+      const reagentTargetVols = {};
+
+      function ensureReagentRecipes() {
+        if (!Array.isArray(state.reagentRecipes) || state.reagentRecipes.length === 0) {
+          state.reagentRecipes = JSON.parse(JSON.stringify(DEFAULT_REAGENT_RECIPES));
+        }
+      }
+      function fmtReagentAmt(val) {
+        if (typeof val !== 'number' || !isFinite(val)) return String(val || '');
+        if (val >= 100) return String(Math.round(val * 10) / 10);
+        if (val >= 1) return String(Math.round(val * 100) / 100);
+        return String(Math.round(val * 1000) / 1000);
+      }
+      function renderReagentRecipes() {
+        ensureReagentRecipes();
+        const grid = document.getElementById('reagentGrid');
+        if (!grid) return;
+        const q = (document.getElementById('reagentSearchInput').value || '').trim().toLowerCase();
+        const list = state.reagentRecipes.filter(r => {
+          if (activeReagentCat !== '全部' && r.cat !== activeReagentCat) return false;
+          if (!q) return true;
+          return (r.name + ' ' + r.cat + ' ' + (r.note || '') + ' ' + r.items.map(i => i.name).join(' ')).toLowerCase().includes(q);
+        });
+        grid.innerHTML = list.length === 0
+          ? '<div style="font-size:13px;color:var(--text-soft);padding:12px 0;">暂无匹配配方，可点击右上角新增。</div>'
+          : list.map(r => {
+              const targetVol = reagentTargetVols[r.id] !== undefined ? reagentTargetVols[r.id] : r.baseVol;
+              const ratio = r.baseVol > 0 ? (targetVol / r.baseVol) : 1;
+              const rows = r.items.map(it => {
+                const scaled = typeof it.amount === 'number' ? `${fmtReagentAmt(it.amount * ratio)} ${escapeHtml(it.unit || '')}` : `${escapeHtml(it.amount)} ${escapeHtml(it.unit || '')}`;
+                return `<div class="snap-item" style="padding:5px 8px;"><span>${escapeHtml(it.name)}</span><strong>${scaled}</strong></div>`;
+              }).join('');
+              return `<div class="card" data-rgid="${r.id}" style="margin-bottom:0;">
+                <div class="card-header" style="margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+                  <div>
+                    <div class="card-title" style="font-size:14.5px;">${escapeHtml(r.name)}</div>
+                    <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;">
+                      <span class="tag tag-mol">${escapeHtml(r.cat)}</span>
+                      ${r.storage ? `<span class="tag" style="background:var(--bg);color:var(--text-soft);">${escapeHtml(r.storage)}</span>` : ''}
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn btn-secondary btn-sm rg-copy">复制</button>
+                    <button type="button" class="btn btn-danger btn-sm rg-del">删</button>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:6px 8px;background:var(--bg);border-radius:10px;">
+                  <span style="font-size:12px;color:var(--text-soft);">配制体积</span>
+                  <input type="number" class="rg-vol-inp" value="${targetVol}" min="0.1" step="any" style="width:76px;padding:4px 6px;font-size:13px;" />
+                  <span style="font-size:12px;color:var(--text-soft);">${escapeHtml(r.unit || 'mL')}</span>
+                  <div style="margin-left:auto;display:flex;gap:4px;">
+                    <button type="button" class="btn-xs rg-scale" data-mult="0.5">×0.5</button>
+                    <button type="button" class="btn-xs rg-scale" data-mult="1">×1</button>
+                    <button type="button" class="btn-xs rg-scale" data-mult="2">×2</button>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;">${rows}</div>
+                ${r.note ? `<div style="font-size:12px;color:var(--text-soft);margin-top:8px;">${escapeHtml(r.note)}</div>` : ''}
+              </div>`;
+            }).join('');
+      }
+      document.getElementById('reagentCatSeg').addEventListener('click', e => {
+        const b = e.target.closest('[data-rcat]'); if (!b) return;
+        activeReagentCat = b.dataset.rcat;
+        document.querySelectorAll('#reagentCatSeg [data-rcat]').forEach(x => x.classList.toggle('active', x === b));
+        renderReagentRecipes();
+      });
+      document.getElementById('reagentSearchInput').addEventListener('input', renderReagentRecipes);
+      document.getElementById('toggleNewReagentBtn').addEventListener('click', () => {
+        const c = document.getElementById('newReagentCard');
+        c.style.display = c.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('cancelNewReagentBtn').addEventListener('click', () => {
+        document.getElementById('newReagentCard').style.display = 'none';
+      });
+      document.getElementById('newReagentForm').addEventListener('submit', e => {
+        e.preventDefault();
+        ensureReagentRecipes();
+        const rawLines = document.getElementById('rgItemsInput').value.split('\n').map(s => s.trim()).filter(Boolean);
+        const items = rawLines.map(line => {
+          const parts = line.split(/[|｜]/).map(s => s.trim());
+          const num = parseFloat(parts[1]);
+          return { name: parts[0] || line, amount: isFinite(num) ? num : (parts[1] || ''), unit: parts[2] || '' };
+        });
+        state.reagentRecipes.unshift({
+          id: 'rg' + Date.now(),
+          name: document.getElementById('rgNameInput').value.trim(),
+          cat: document.getElementById('rgCatInput').value,
+          baseVol: Math.max(0.1, parseFloat(document.getElementById('rgBaseVolInput').value) || 100),
+          unit: document.getElementById('rgUnitInput').value,
+          storage: document.getElementById('rgStorageInput').value.trim(),
+          note: document.getElementById('rgNoteInput').value.trim(),
+          items
+        });
+        document.getElementById('newReagentForm').reset();
+        document.getElementById('rgBaseVolInput').value = 1000;
+        document.getElementById('newReagentCard').style.display = 'none';
+        saveState(); renderReagentRecipes();
+        showToast('已保存新试剂配方');
+      });
+      document.getElementById('reagentGrid').addEventListener('input', e => {
+        if (!e.target.classList.contains('rg-vol-inp')) return;
+        const card = e.target.closest('[data-rgid]'); if (!card) return;
+        const val = parseFloat(e.target.value);
+        if (isFinite(val) && val > 0) {
+          reagentTargetVols[card.dataset.rgid] = val;
+          const r = state.reagentRecipes.find(x => x.id === card.dataset.rgid);
+          if (r) {
+            const ratio = r.baseVol > 0 ? (val / r.baseVol) : 1;
+            const rows = card.querySelectorAll('.snap-item strong');
+            r.items.forEach((it, idx) => {
+              if (rows[idx]) rows[idx].textContent = typeof it.amount === 'number' ? `${fmtReagentAmt(it.amount * ratio)} ${it.unit || ''}` : `${it.amount} ${it.unit || ''}`;
+            });
+          }
+        }
+      });
+      document.getElementById('reagentGrid').addEventListener('click', e => {
+        const card = e.target.closest('[data-rgid]'); if (!card) return;
+        const r = state.reagentRecipes.find(x => x.id === card.dataset.rgid); if (!r) return;
+        const scaleBtn = e.target.closest('.rg-scale');
+        if (scaleBtn) {
+          reagentTargetVols[r.id] = r.baseVol * parseFloat(scaleBtn.dataset.mult);
+          renderReagentRecipes();
+          return;
+        }
+        if (e.target.closest('.rg-del')) {
+          state.reagentRecipes = state.reagentRecipes.filter(x => x.id !== r.id);
+          saveState(); renderReagentRecipes();
+          showToast('已删除配方');
+          return;
+        }
+        if (e.target.closest('.rg-copy')) {
+          const targetVol = reagentTargetVols[r.id] !== undefined ? reagentTargetVols[r.id] : r.baseVol;
+          const ratio = r.baseVol > 0 ? (targetVol / r.baseVol) : 1;
+          const lines = [`### ${r.name}（配制 ${targetVol} ${r.unit}）`];
+          r.items.forEach(it => {
+            const scaled = typeof it.amount === 'number' ? `${fmtReagentAmt(it.amount * ratio)} ${it.unit || ''}` : `${it.amount} ${it.unit || ''}`;
+            lines.push(`- ${it.name}：${scaled}`);
+          });
+          if (r.note) lines.push(`- 备注：${r.note}`);
+          copyText(lines.join('\n'), '已复制试剂配方');
+        }
       });
 
       initAll();
